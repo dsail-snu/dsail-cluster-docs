@@ -2,7 +2,7 @@
 [project]
 site_name = "GPU 클러스터 사용 가이드"
 site_description = "연구실 GPU 클러스터 사용법, 규정, 공지"
-site_url = "https://dsail-snu.github.io/cluster-docs/"  # sensitive-guard: allow (public org URL)
+site_url = "https://dsail-snu.github.io/dsail-cluster-docs/"  # sensitive-guard: allow (public org URL)
 docs_dir = "docs"
 site_dir = "site"
 nav = [
