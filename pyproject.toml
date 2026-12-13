@@ -1,5 +1,5 @@
 [project]
-name = "cluster-docs"
+name = "dsail-cluster-docs"
 version = "0"
 description = "User guide for the lab GPU cluster"
 requires-python = ">=3.12"

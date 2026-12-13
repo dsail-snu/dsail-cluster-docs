@@ -35,6 +35,8 @@ df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
 <!-- BEGIN GENERATED: env:table -->
 | 변수 | 로그인 | 잡 안 |
 |---|---|---|
+| `AIDER_READ` | `/etc/ai-agent-rules/AGENTS.md` | 같음 |
+| `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` | `/etc/ai-agent-rules` | 같음 |
 | `PIP_CACHE_DIR` | 없음 | `/tmp/pip-cache` |
 | `SHARED_HF_HUB_CACHE` | `/home/shared/models/hub` | 같음 |
 | `UV_CACHE_DIR` | 없음 | `/tmp/uv-cache` |
@@ -83,7 +85,7 @@ df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
 trap 'touch /scratch/$USER/ckpt.request' TERM
 ```
 
-<!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때만 오고, 선점될 때는 오지 않습니다.<!-- END GENERATED: slurm:preempt_signal:signal --> 둘 다 대비하려면
+<!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal --> 둘 다 대비하려면
 `trap '...' USR1 TERM` 처럼 두 신호를 모두 받으세요. 막 시작한 잡도 선점될 수 있으니 첫 체크포인트는
 일찍 저장하세요. -> [선점](../reference/slurm.md#선점)
 
@@ -113,7 +115,7 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 ## 용량 한도와 정리
 
 <!-- BEGIN GENERATED: quota:section -->
-사람마다 아래 스토리지 한도(용량과 파일 수)가 있습니다. **2026-12-09(수) 10:00부터** 한도에 도달하면 그 공간에 더 쓸 수 없고, 새 잡 제출도 보류됩니다. 사용량이 한도 아래로 내려가면 바로 풀립니다. 한도의 90%에 이르면 Slack으로 미리 알려 드립니다.
+사람마다 아래 스토리지 한도(용량과 파일 수)가 있습니다. **2026-12-09(수) 10:00부터** 한도에 도달하면 그 공간에 더 쓸 수 없고, 새 잡 제출도 보류됩니다. 사용량이 한도 아래로 내려가면 바로 풀립니다. 한도의 90%에 이르면 DM으로 미리 알려 드립니다.
 
 | 공간 | 용량 한도 | 파일 수 한도 |
 |---|---|---|

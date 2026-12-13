@@ -35,10 +35,10 @@
   "chat": {
     "admin_group": "@sysadmin",
     "channels": {
-      "admin": "#infra-alerts",
+      "admin": "#infra-alerts-dsail",
       "announce": "#infra-announce",
       "help": "#infra-help",
-      "status": "#infra-status"
+      "status": "#infra-status-dsail"
     }
   },
   "commands": {
@@ -447,7 +447,7 @@
               "flags": [
                 "--json"
               ],
-              "help": "one object, schema 1 (below): jobs, one report each",
+              "help": "one object, schema 1 (below): jobs, one report each; skipped, jobs not in the accounting yet",
               "metavar": ""
             },
             {
@@ -799,7 +799,6 @@
     "gpu-usage": "usage gpu",
     "scratch-space": "usage storage"
   },
-  "commands_retired_pattern": "(?<![#\\w/.-])(scratch\\-space|disk\\-usage|gpu\\-usage)(?![\\w.-])",
   "dates": {
     "limits_from": "2026-12-09",
     "maintenance": "2026-12-09",
@@ -807,6 +806,16 @@
     "rules_from": "2026-12-06"
   },
   "environment": [
+    {
+      "job": "",
+      "login": "/etc/ai-agent-rules/AGENTS.md",
+      "name": "AIDER_READ"
+    },
+    {
+      "job": "",
+      "login": "/etc/ai-agent-rules",
+      "name": "COPILOT_CUSTOM_INSTRUCTIONS_DIRS"
+    },
     {
       "job": "/tmp/pip-cache",
       "login": "",
@@ -994,7 +1003,7 @@
         "slurm_usage_report_io_cancel_jobs": "enforce",
         "slurm_usage_report_io_cancel_warn_hours": 0.5,
         "slurm_usage_report_io_cancel_window_hours": 3,
-        "slurm_usage_report_io_end_processes": "report",
+        "slurm_usage_report_io_end_processes": "enforce",
         "slurm_usage_report_io_minutes": 15,
         "slurm_usage_report_io_share": 0.3,
         "slurm_usage_report_io_slow_nodes": 3
@@ -1174,55 +1183,51 @@
   "services": {
     "bot": true,
     "dashboard": true,
+    "dashboard_login": [
+      "account",
+      "slack"
+    ],
     "dashboards": [
       {
-        "title": "GPU / Nodes",
+        "folder": "Nodes",
+        "title": "GPU node",
         "uid": "gpu-nodes"
       },
       {
-        "title": "Node Exporter / Hosts",
+        "folder": "Nodes",
+        "title": "Node details",
         "uid": "node-exporter-hosts"
       },
       {
-        "title": "Slurm / Scheduler",
+        "folder": "Slurm",
+        "title": "Slurm scheduler",
         "uid": "slurm-scheduler"
       },
       {
-        "title": "Storage / NFS and disks",
+        "folder": "Slurm",
+        "title": "GPU allocation",
+        "uid": "slurm-gpu-allocation"
+      },
+      {
+        "folder": "Storage",
+        "title": "NFS and disks",
         "uid": "storage-io"
       },
       {
-        "title": "Storage / per person",
+        "folder": "Storage",
+        "title": "Storage by person",
         "uid": "storage-person"
-      },
-      {
-        "title": "Slurm / GPU allocation",
-        "uid": "slurm-gpu-allocation"
       }
     ],
     "job_notices": true,
-    "menu": [
-      "Grafana"
-    ],
-    "overview": "Overview",
-    "portal": true,
-    "portal_files": [
-      "/home"
-    ],
-    "portal_groups": [
-      "apps",
-      "files",
-      "jobs",
-      "clusters"
-    ],
-    "portal_login": "slack"
+    "notify": "slack"
   },
   "slurm": {
     "default_time_seconds": 86400,
     "kill_wait_seconds": 120,
     "max_time_seconds": 604800,
     "preempt_grace_seconds": 120,
-    "preempt_user_signal": false,
+    "preempt_user_signal": true,
     "sigkill_after_seconds": 240
   },
   "storage": {

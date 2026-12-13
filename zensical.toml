@@ -1,4 +1,4 @@
-# Zensical site configuration. Content rules: CONTRIBUTING.md.
+# Zensical site configuration. How its pages are written: deepops docs/deepops/docs-site-writing.md.
 [project]
 site_name = "GPU 클러스터 사용 가이드"
 site_description = "연구실 GPU 클러스터 사용법, 규정, 공지"
@@ -91,7 +91,7 @@ pymdownx.snippets.check_paths = true
 pymdownx.tabbed.alternate_style = true
 pymdownx.tasklist.custom_checkbox = true
 
-# Notices: one file per notice in docs/news/posts (see CONTRIBUTING.md).
+# Notices: one file per notice in docs/news/posts (deepops docs/deepops/docs-site-writing.md).
 [project.plugins.blog]
 blog_dir = "news"
 post_date_format = "long"

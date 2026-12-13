@@ -241,7 +241,7 @@ sbatch --dependency=afterok:$TRAIN eval.sbatch
 
 | 상황 | 받는 신호 | 다시 큐로 |
 |---|---|---|
-| 선점 | <!-- BEGIN GENERATED: slurm:preempt_signal:cell -->곧바로 `SIGTERM`, 유예 시간 뒤 종료<!-- END GENERATED: slurm:preempt_signal:cell --> (아래 값) | `--requeue`면 Slurm이 자동으로 |
+| 선점 | <!-- BEGIN GENERATED: slurm:preempt_signal:cell -->곧바로 `--signal`로 정한 신호(없으면 `SIGTERM`), 유예 시간 뒤 종료<!-- END GENERATED: slurm:preempt_signal:cell --> (아래 값) | `--requeue`면 Slurm이 자동으로 |
 | 시간 만료 직전 | `--signal`로 지정한 신호 (아래는 `USR1`) | 스크립트가 직접 `scontrol requeue` |
 
 주기적으로 체크포인트를 저장하고, 시작할 때 마지막 체크포인트에서
@@ -296,7 +296,7 @@ wait "$PID"
 
 !!! note
     `trap`이 동작하려면 학습 프로세스를 `&`로 띄우고 `wait`해야 합니다. 그래야 배치 셸이
-    신호를 받아 처리할 수 있습니다. <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때만 오고, 선점될 때는 오지 않습니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
+    신호를 받아 처리할 수 있습니다. <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
     체크포인트 저장 위치는 [스토리지](storage.md#체크포인트-선점-대비)를 참고하세요.
 
 ## 컨테이너 잡

@@ -1,7 +1,7 @@
 ---
 # Install with: uv run pre-commit install   (all three hook types, see below)
 # Site rules for the sensitive guard come from the private pattern file:
-#   git config deepops.sensitivePatterns <path to cluster-config/sensitive-patterns>
+#   git config deepops.sensitivePatterns <path to dsail-cluster-config/sensitive-patterns>
 # Without it the guard still runs its built-in secret rules (as CI does).
 minimum_pre_commit_version: "3.5.0"
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
@@ -21,36 +21,17 @@ repos:
       - id: check-yaml
 
   - repo: https://github.com/12kimih/deepops
-    rev: c4e69ce2760475326c8c72f838794fd06e5de7ac
+    rev: 2186c04a383dfb0ee630e6d24ef14c8814345b5b
     hooks:
-      - id: sensitive-guard
-      - id: sensitive-guard-message
-      - id: sensitive-guard-push
-      - id: sensitive-guard-tree
+      - {id: sensitive-guard, args: [--site-public]}
+      - {id: sensitive-guard-message, args: [--site-public]}
+      - {id: sensitive-guard-push, args: [--site-public]}
+      - {id: sensitive-guard-tree, args: [--site-public]}
       - id: commit-message
       - id: commit-message-push
-
-  - repo: local
-    hooks:
-      - id: notices
-        name: notices are well formed
-        entry: python3 scripts/notices.py check
-        language: system
-        pass_filenames: false
-        always_run: true
-      # Before a push, what CI checks of the pushed range (.github/workflows/docs.yml): the
-      # tests, the generated blocks, and a notice for every policy change since what the
-      # remote has (2026-12-10: a policy edit reached main and failed the site's build).
-      - id: ci-before-push
-        name: what CI checks, before the push
-        # Git's own variables (GIT_DIR, ...) go first: the tests make repositories of
-        # their own, which a hook's environment would point back at this one.
-        entry: >-
-          sh -c 'unset $(git rev-parse --local-env-vars);
-          uv run python -m unittest discover -s tests -q &&
-          uv run python scripts/site_blocks.py --check &&
-          uv run python scripts/notices.py check "${PRE_COMMIT_FROM_REF:-}"'
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
+      # The docs site toolkit (deepops docs/deepops/docs-site.md): the generated blocks,
+      # the CI workflow and every check; after `zensical build`, the links and exports;
+      # and whether the pin runs deepops main's code. CI runs the manual ones.
+      - id: docs-site
+      - id: docs-site-build
+      - id: deepops-hooks-current
