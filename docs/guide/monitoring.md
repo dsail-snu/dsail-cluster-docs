@@ -128,7 +128,7 @@ htop                    # CPU, 메모리
 ## Slack 알림
 
 - **GPU 사용 현황**: <!-- BEGIN GENERATED: reports:usage -->매시간<!-- END GENERATED: reports:usage --> 갱신되는 클러스터의 GPU 사용 현황이 Slack <!-- BEGIN GENERATED: chat:status -->`#infra-status-dsail`<!-- END GENERATED: chat:status -->에 올라옵니다.
-- **<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> 알림**: <!-- BEGIN GENERATED: rule:gpu-idle -->잡이 할당받은 GPU를 **모두 쓰지 않으면** **2시간**부터 1시간마다 알려 드리고, **6시간째에 자동으로 취소**합니다. 한 장이라도 쓰면 시간은 처음부터 다시 셉니다.<!-- END GENERATED: rule:gpu-idle -->
+- **<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> 알림**: <!-- BEGIN GENERATED: rule:gpu-idle -->잡이 할당받은 GPU를 **2시간 동안 모두 쓰지 않으면** **자동으로 취소**하고 알려 드립니다. 한 장이라도 쓰면 시간은 처음부터 다시 셉니다.<!-- END GENERATED: rule:gpu-idle -->
   알림을 받으셨다면 잡이 GPU를 제대로 쓰는지 확인해 주시고, 쓰지 않는다면 취소해 주세요.
   -> [디버깅 규정](../policy/rules.md#디버깅)
 - **잡 알림**: <!-- BEGIN GENERATED: service:job_notices -->잡에 `--mail-type=END,FAIL`(또는 `BEGIN`, `ALL` 등)을 적으면 그 일이 생길 때 잡의 소유자에게 DM으로 알려 드립니다. `--mail-user`는 필요 없습니다. 짧은 사이에 생긴 알림은 한 메시지로 모아 드립니다. 받지 않으려면 봇의 홈 탭에서 끄실 수 있습니다.<!-- END GENERATED: service:job_notices -->

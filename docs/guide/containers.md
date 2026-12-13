@@ -7,8 +7,10 @@ Docker/NGC 이미지를 **Slurm 잡 안에서** 실행하는 방법입니다.
 | Enroot | root 권한 없이 동작하는 컨테이너 런타임 |
 | Pyxis | Enroot를 `srun`/`sbatch`에 붙여 주는 Slurm 플러그인 |
 | Podman | root 권한 없이 이미지를 만들고 실행하는 도구 (잡 안에서 이미지를 빌드할 때) |
+| Apptainer | 이미지를 SIF 파일 하나로 받아 실행하는 런타임 (옛 이름 Singularity) |
 
 Slurm 잡에서 컨테이너를 돌릴 때는 **Enroot와 Pyxis**를, 이미지를 직접 만들 때는 **Podman**을 이용해 주세요.
+Apptainer(Singularity) 이미지를 쓰던 워크플로는 [Apptainer](#apptainer)로 그대로 실행할 수 있습니다.
 
 !!! question "왜 Docker가 아닌가요?"
     여러 사람이 함께 쓰는 클러스터에서는 root 권한 없이 안전하게 컨테이너를 돌려야 합니다.
@@ -19,6 +21,7 @@ Slurm 잡에서 컨테이너를 돌릴 때는 **Enroot와 Pyxis**를, 이미지�
 
 ```bash
 enroot version
+apptainer --version
 srun --help | grep container      # Pyxis 옵션이 보이면 사용 가능
 ```
 
@@ -159,6 +162,25 @@ Enroot는 이미지를 풀어 놓는 런타임, 캐시, 데이터 경로를 공�
 - 노드 로컬 데이터는 노드마다 따로 있고 잡이 끝나면 지워질 수 있습니다. 보관용으로 쓰지 마세요.
 - 보관하고 싶은 이미지는 **`.sqsh` 파일로 만들어 `/home`이나 `/scratch`에** 두세요.
 - 같은 이미지를 여러 잡에서 쓴다면 `--container-image=<.sqsh 경로>` 가 가장 효율적입니다.
+
+## Apptainer { #apptainer }
+
+Apptainer는 root 권한 없이 사용자 네임스페이스로 동작합니다. 이미지를 **SIF 파일로 한 번 받아 두고**, 잡에서는
+그 파일을 실행하세요. 여러 태스크가 같은 이미지를 동시에 받으면 캐시에서 서로 부딪힙니다.
+
+```bash
+# 1) 이미지를 SIF 파일로 받기 (태그와 다이제스트 중 하나만 적습니다)
+apptainer pull pytorch.sif docker://nvcr.io/nvidia/pytorch:<태그>
+
+# 2) 잡에서 실행 (--nv: 잡이 받은 GPU를 컨테이너 안에서 씀)
+srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=01:00:00 apptainer exec --nv pytorch.sif python train.py
+```
+
+- 홈은 컨테이너 안에서도 그대로 보입니다. 다른 경로는 `--bind /scratch` 처럼 붙입니다.
+- `--fakeroot`와 쓰기 가능한 `--overlay` 디렉터리는 공유 스토리지(`/home`, `/scratch`)에서 동작하지 않습니다.
+  잡의 `/tmp`에 두세요.
+- 비공개 레지스트리: `apptainer registry login --username <사용자명> docker://<레지스트리 주소>`
+  (NGC는 사용자명이 글자 그대로 `$oauthtoken`). 비밀번호나 토큰은 명령에 적지 말고 묻는 창에 입력하세요.
 
 ## 비공개 레지스트리 (인증)
 

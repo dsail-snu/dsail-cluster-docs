@@ -72,15 +72,17 @@
 | `-A`, `--account` `ACCOUNTS` | only these accounts |
 | `-q`, `--qos` `QOS` | only these QoS |
 | `-n`, `--name` `NAMES` | only these job names |
-| `--queue` `WHICH` | the job list: mine (default; a job filter shows what it selects), all, or none |
-| `-a`, `--all` | everyone's jobs in the job list (--queue all) |
+| `--queue` `WHICH` | the job list: mine (a job filter shows what it selects), all, or none (기본: `mine`) |
+| `-a`, `--all` | everything: everyone's jobs (--queue all), USERS and every pool's nodes |
 | `--no-queue` | no job list (--queue none) |
-| `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs, and each team's high QoS quota in use |
+| `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 켬) |
+| `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 켬) |
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
 | `--group` | pending jobs above running ones (--no-group: job ID order) |
 | `--split` | break each pool into the partitions it is split across |
+| `--cpu-nodes` | the nodes of pools without GPUs, not only their totals (기본: 켬) |
 | `-P`, `--partitions` | pool totals only |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |

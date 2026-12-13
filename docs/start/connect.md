@@ -1,7 +1,7 @@
 # 접속하기
 
 클러스터 계정을 처음 받았을 때 해야 할 것들입니다. 순서대로 따라 하세요.
-<!-- BEGIN GENERATED: bot:join -->아직 계정이 없다면 Slack에서 `/cluster join`으로 신청하세요.<!-- END GENERATED: bot:join -->
+<!-- BEGIN GENERATED: bot:join -->아직 계정이 없다면 Slack에서 `/dsail-cluster join`으로 신청하세요.<!-- END GENERATED: bot:join -->
 
 !!! warning "AI 에이전트를 쓴다면"
     AI 에이전트로 접속하거나 전송하려면 그 에이전트에 [AI 에이전트 규칙](../policy/ai-agents.md)을 반드시 넣어야 합니다.
@@ -74,7 +74,7 @@ ssh cluster
 ```
 
 !!! tip "IP가 차단되었다면"
-    <!-- BEGIN GENERATED: bot:unban -->`/cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> 풀린 뒤에는 꼭 SSH 키를 등록해 주세요. -> [도움 받기](../help.md)
+    <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> 풀린 뒤에는 꼭 SSH 키를 등록해 주세요. -> [도움 받기](../help.md)
 
 ## VSCode로 접속하기
 

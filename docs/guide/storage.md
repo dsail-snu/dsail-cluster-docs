@@ -20,8 +20,8 @@
 <!-- END GENERATED: login:private_dirs -->
 
 여러 사람이 함께 쓰는 데이터셋, 모델, 컨테이너 이미지는 <!-- BEGIN GENERATED: paths:shared_data -->`/home/shared/datasets`, `/home/shared/models`, `/home/shared/containers`<!-- END GENERATED: paths:shared_data -->에 있습니다(읽기 전용).
-<!-- BEGIN GENERATED: bot:data -->필요한 데이터를 받아 두는 신청은 `/cluster data`로 하실 수 있습니다.<!-- END GENERATED: bot:data -->
-<!-- BEGIN GENERATED: bot:project -->몇 사람이 함께 쓰는 데이터와 결과는 공동작업 폴더에 두세요. `/cluster project`로 신청하실 수 있습니다.<!-- END GENERATED: bot:project -->
+<!-- BEGIN GENERATED: bot:data -->필요한 데이터를 받아 두는 신청은 `/dsail-cluster data`로 하실 수 있습니다.<!-- END GENERATED: bot:data -->
+<!-- BEGIN GENERATED: bot:project -->몇 사람이 함께 쓰는 데이터와 결과는 공동작업 폴더에 두세요. `/dsail-cluster project`로 신청하실 수 있습니다.<!-- END GENERATED: bot:project -->
 
 ```bash
 df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
@@ -36,6 +36,7 @@ df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
 | 변수 | 로그인 | 잡 안 |
 |---|---|---|
 | `AIDER_READ` | `/etc/ai-agent-rules/AGENTS.md` | 같음 |
+| `APPTAINER_CACHEDIR` | 없음 | `/tmp/apptainer-cache` |
 | `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` | `/etc/ai-agent-rules` | 같음 |
 | `PIP_CACHE_DIR` | 없음 | `/tmp/pip-cache` |
 | `SHARED_HF_HUB_CACHE` | `/home/shared/models/hub` | 같음 |

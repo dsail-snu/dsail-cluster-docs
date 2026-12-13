@@ -1,6 +1,6 @@
 {
   "bot": {
-    "command": "/cluster",
+    "command": "/dsail-cluster",
     "subcommands": [
       {
         "help": "클러스터 계정 신청",
@@ -207,10 +207,11 @@
           "metavar": "NAMES"
         },
         {
+          "default": "mine",
           "flags": [
             "--queue"
           ],
-          "help": "the job list: mine (default; a job filter shows what it selects), all, or none",
+          "help": "the job list: mine (a job filter shows what it selects), all, or none",
           "metavar": "WHICH"
         },
         {
@@ -218,7 +219,7 @@
             "-a",
             "--all"
           ],
-          "help": "everyone's jobs in the job list (--queue all)",
+          "help": "everything: everyone's jobs (--queue all), USERS and every pool's nodes",
           "metavar": ""
         },
         {
@@ -229,11 +230,20 @@
           "metavar": ""
         },
         {
+          "default": true,
           "flags": [
             "-U",
             "--users"
           ],
-          "help": "who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs, and each team's high QoS quota in use",
+          "help": "who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs",
+          "metavar": ""
+        },
+        {
+          "default": true,
+          "flags": [
+            "--teams"
+          ],
+          "help": "with USERS, each user's team and each team's high QoS quota in use",
           "metavar": ""
         },
         {
@@ -271,6 +281,14 @@
             "--split"
           ],
           "help": "break each pool into the partitions it is split across",
+          "metavar": ""
+        },
+        {
+          "default": true,
+          "flags": [
+            "--cpu-nodes"
+          ],
+          "help": "the nodes of pools without GPUs, not only their totals",
           "metavar": ""
         },
         {
@@ -802,6 +820,7 @@
   "dates": {
     "limits_from": "2026-12-09",
     "maintenance": "2026-12-09",
+    "node_update": "2026-12-21",
     "notice_day": "2026-11-25",
     "rules_from": "2026-12-06"
   },
@@ -810,6 +829,11 @@
       "job": "",
       "login": "/etc/ai-agent-rules/AGENTS.md",
       "name": "AIDER_READ"
+    },
+    {
+      "job": "/tmp/apptainer-cache",
+      "login": "",
+      "name": "APPTAINER_CACHEDIR"
     },
     {
       "job": "",
@@ -865,10 +889,12 @@
     "software": "/sw"
   },
   "policy": {
-    "cancel_after_hours": 6,
-    "cancel_warn_hours": 1,
+    "cancel_after_hours": 2,
+    "cancel_warn_hours": 0,
+    "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
+    "gpu_nodes_gpu_only": false,
     "gpu_nodes_shared": true,
     "gpu_type_defaulted": true,
     "gpus_per_node": [
@@ -880,8 +906,10 @@
     "grace_days": 3,
     "idle_hours": 2,
     "inodes_per_tib": 5000000,
+    "interactive_jobs": true,
     "interactive_team_qos": true,
     "leave_grace_days": 60,
+    "max_cpus_per_gpu": 0,
     "max_submit_jobs": 500,
     "ports_closed": true,
     "shared_grace_days": 3,
@@ -932,10 +960,10 @@
       "repeat_hours": 1.0,
       "title": "GPU 유휴 잡",
       "values": {
-        "slurm_usage_report_cancel_after_hours": 6,
-        "slurm_usage_report_cancel_warn_hours": 1,
+        "slurm_usage_report_cancel_after_hours": 2,
+        "slurm_usage_report_cancel_warn_hours": 0,
         "slurm_usage_report_idle_hours": 2,
-        "slurm_usage_report_idle_util_threshold": 0
+        "slurm_usage_report_idle_util_threshold": 5
       }
     },
     {
@@ -1036,7 +1064,7 @@
       }
     },
     {
-      "action": "notice",
+      "action": "notice, end",
       "active": true,
       "admins_after_seconds": 0,
       "admins_alerts": [],
@@ -1045,14 +1073,14 @@
       "anchor": "policy/rules/#containers",
       "check": "usage",
       "id": "container-outside-slurm",
-      "repeat_hours": 24.0,
+      "repeat_hours": 1.0,
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
       "values": {
-        "container_storage_gc_unused_days": 14
+        "cluster_stop_containers": "enforce"
       }
     },
     {
-      "action": "notice",
+      "action": "notice, end, refuse",
       "active": true,
       "admins_after_seconds": 0,
       "admins_alerts": [],
@@ -1064,6 +1092,7 @@
       "repeat_hours": 1.0,
       "title": "터널 프로그램",
       "values": {
+        "cluster_end_tunnels": "enforce",
         "egress_policy_mode": "reject",
         "tunnel_programs": [
           "cloudflared",
@@ -1087,6 +1116,7 @@
           "devtunnel",
           "code tunnel",
           "code-tunnel",
+          "tailscale funnel",
           "zerotier-one",
           "wireguard-go"
         ],
@@ -1096,7 +1126,7 @@
       }
     },
     {
-      "action": "notice",
+      "action": "notice, end",
       "active": true,
       "admins_after_seconds": null,
       "admins_alerts": [
@@ -1115,7 +1145,24 @@
       "repeat_hours": 1.0,
       "title": "Slurm 잡 밖 GPU 프로세스",
       "values": {
+        "cluster_end_gpu_processes": "enforce",
         "slurm_enable_monitoring": true
+      }
+    },
+    {
+      "action": "notice, end",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 600,
+      "alert": "ProcessOutsideJob",
+      "anchor": "policy/rules/#process-outside-job",
+      "check": "usage",
+      "id": "process-outside-job",
+      "repeat_hours": 1.0,
+      "title": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
+      "values": {
+        "cluster_end_processes_outside_jobs": "enforce"
       }
     },
     {
@@ -1143,18 +1190,20 @@
       }
     },
     {
-      "action": "notice",
+      "action": "notice, cancel",
       "active": true,
       "admins_after_seconds": null,
       "admins_alerts": [],
-      "after_seconds": 600,
+      "after_seconds": 120,
       "alert": "GpuJobPerNodeCount",
       "anchor": "policy/rules/#gpu-per-node",
       "check": "usage",
       "id": "gpu-per-node",
       "repeat_hours": null,
       "title": "노드당 GPU 수",
-      "values": {}
+      "values": {
+        "cluster_cancel_gpu_per_node": "enforce"
+      }
     },
     {
       "action": "refuse",
@@ -1223,7 +1272,7 @@
     "notify": "slack"
   },
   "slurm": {
-    "default_time_seconds": 86400,
+    "default_time_seconds": 43200,
     "kill_wait_seconds": 120,
     "max_time_seconds": 604800,
     "preempt_grace_seconds": 120,
@@ -1766,6 +1815,16 @@
       "not": [],
       "scope": [],
       "title_not": [
+        "(?<!Slurm )잡 밖 프로세스",
+        "(?<!컴퓨팅 노드의 )Slurm 잡 밖 프로세스"
+      ],
+      "use": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
+      "why": "A person's process on a computing node that runs in no Slurm job (a tmux, a daemon, a rootless container), which is forbidden and ended; the title says where, as the container rule's does."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
         "Slurm 밖 컨테이너",
         "(?<!Slurm )잡 밖 컨테이너",
         "(?<!컴퓨팅 노드의 )Slurm 잡 밖 컨테이너",
@@ -2265,6 +2324,10 @@
     "maintenance": {
       "end": "2026-12-09T03:00",
       "start": "2026-12-09T02:00"
+    },
+    "node_update": {
+      "end": "2026-12-21T14:00",
+      "start": "2026-12-21T10:00"
     }
   }
 }

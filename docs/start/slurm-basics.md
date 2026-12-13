@@ -132,7 +132,7 @@ tail -f logs/resnet-<JOBID>.out  # 로그 실시간 보기
 | `--job-name=NAME` | 잡 이름 (`squeue`에 표시) |
 | `--gres=gpu:<GPU 타입>:N` | GPU 타입과 개수. **항상 명시** |
 | `--output=` / `--error=` | 로그 파일. `%x`=잡 이름, `%j`=JOBID, `%N`=노드 이름 |
-| `--time=D-HH:MM:SS` | 최대 실행 시간. 필요한 만큼만 (짧을수록 빨리 시작). 안 적으면 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->하루<!-- END GENERATED: slurm:default_time_seconds:span -->, 상한은 `qos`로 확인 |
+| `--time=D-HH:MM:SS` | 최대 실행 시간. 필요한 만큼만 (짧을수록 빨리 시작). 안 적으면 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->, 상한은 `qos`로 확인 |
 | `--qos=NAME` | QoS. 생략하면 기본 QoS(선점될 수 있음). 내 것은 `qos`로 확인 |
 | `--array=0-9` | 배열 잡(같은 스크립트를 여러 번). -> [잡 레시피](../guide/job-recipes.md) |
 

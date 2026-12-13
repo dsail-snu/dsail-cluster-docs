@@ -43,7 +43,7 @@
 
 --8<-- "gpu-idle.md"
 
-<!-- BEGIN GENERATED: rule:gpu-idle:criterion -->GPU 사용률이 **0%**이면 쓰지 않는 것으로 셉니다.<!-- END GENERATED: rule:gpu-idle:criterion --> 내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 봅니다.
+<!-- BEGIN GENERATED: rule:gpu-idle:criterion -->GPU 사용률이 **5% 이하**이면 쓰지 않는 것으로 셉니다.<!-- END GENERATED: rule:gpu-idle:criterion --> 내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 봅니다.
 
 !!! note "인터랙티브 잡은 선점되면 취소됩니다"
     `srun --pty`, `salloc` 잡은 선점되면 취소되고 다시 실행되지 않습니다. 잃으면 곤란한 작업은 배치 잡으로 돌리세요.
@@ -57,8 +57,14 @@
 GPU를 쓰는 프로세스는 Slurm 잡 안에서만 실행하세요.
 
 <!-- BEGIN GENERATED: rule:gpu-outside-job -->
-Slurm 잡 밖에서 GPU를 쓰는 프로세스는 **금지**입니다. 15분 넘게 이어지면 본인과 관리자에게 알리고, 계속되면 1시간마다 다시 알려 드립니다.
+Slurm 잡 밖에서 GPU를 쓰는 프로세스는 **금지**이며, 발견하면 바로 자동 종료합니다. 본인과 관리자에게 알립니다.
 <!-- END GENERATED: rule:gpu-outside-job -->
+
+### <!-- BEGIN GENERATED: rule:process-outside-job:title -->컴퓨팅 노드의 Slurm 잡 밖 프로세스<!-- END GENERATED: rule:process-outside-job:title --> { #process-outside-job }
+
+<!-- BEGIN GENERATED: rule:process-outside-job -->
+컴퓨팅 노드에서는 Slurm 잡 안에서만 실행하세요. 컴퓨팅 노드에서 Slurm 잡 밖에서 실행하는 프로세스는(컨테이너 포함) **금지**이며, 발견하면 바로 자동 종료합니다. 본인에게 DM으로 알립니다.
+<!-- END GENERATED: rule:process-outside-job -->
 
 ### 실행 중인 잡의 노드에 들어가야 할 때
 
@@ -75,7 +81,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 보안을 위해 **모든 노드의 방화벽이 켜져 있고**, 외부에서 접속하는 로그인 노드에는 **무차별 대입 방어**가 상시 동작합니다.
 
 - 일정 기간 안에 **비밀번호를 여러 번 틀리면 접속 IP가 차단**됩니다. 차단 기준은 공개하지 않습니다.
-- 차단되었다면 <!-- BEGIN GENERATED: bot:unban -->`/cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
+- 차단되었다면 <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
 - 클러스터 계정의 새 비밀번호는 **8자 이상**이어야 합니다.
 - 비밀번호를 **연달아 10번** 틀리면 그 계정의 비밀번호 로그인이 **15분 동안 잠깁니다**. 잠긴 동안에는 맞는 비밀번호로도 로그인할 수 없고, 15분이 지나면 풀립니다. SSH 키 로그인은 잠기지 않습니다.
 - **반드시 SSH 키를 등록**해 비밀번호 없이 접속하세요. -> [SSH 키 등록 방법](../start/connect.md)
@@ -103,7 +109,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 내 PC에서 클러스터의 서비스에 접속할 때는 클러스터 밖의 서비스로 통로를 여는 터널 프로그램 대신 SSH 포트 포워딩을 쓰세요. -> [잡 레시피](../guide/job-recipes.md)
 
 <!-- BEGIN GENERATED: rule:tunnel -->
-cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이며 차단됩니다. 실행하면 본인과 관리자에게 알립니다. Tailscale은 사용할 수 있습니다.
+cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이며, 접속을 차단하고 실행하면 바로 자동 종료합니다. 본인과 관리자에게 알립니다. Tailscale은 사용할 수 있습니다.
 <!-- END GENERATED: rule:tunnel -->
 
 ### 외부 접속 { #exposed-port }
@@ -166,7 +172,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 
 계정에 종료일이 정해져 있으면, 그다음 날부터 새 잡을 제출하실 수 없고 실행 중인 잡은 계속됩니다.
 로그인은 종료일의 <!-- BEGIN GENERATED: policy:leave_grace_days -->60<!-- END GENERATED: policy:leave_grace_days -->일 뒤부터 막히니, 그 전에 파일을 옮겨 주세요.
-<!-- BEGIN GENERATED: bot:leave -->졸업 등으로 계정을 정리하실 때는 `/cluster leave`로 신청해 주세요.<!-- END GENERATED: bot:leave -->
+<!-- BEGIN GENERATED: bot:leave -->졸업 등으로 계정을 정리하실 때는 `/dsail-cluster leave`로 신청해 주세요.<!-- END GENERATED: bot:leave -->
 
 ## 컨테이너
 
@@ -175,7 +181,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 ### <!-- BEGIN GENERATED: rule:container-outside-slurm:title -->컴퓨팅 노드의 Slurm 잡 밖 컨테이너<!-- END GENERATED: rule:container-outside-slurm:title --> { #containers }
 
 <!-- BEGIN GENERATED: rule:container-outside-slurm -->
-컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 본인과 관리자에게 알립니다.
+컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동으로 멈춥니다(컨테이너와 데이터는 남습니다). 본인과 관리자에게 알립니다.
 <!-- END GENERATED: rule:container-outside-slurm -->
 
 ### 로그인 노드의 컨테이너 { #containers-login }
