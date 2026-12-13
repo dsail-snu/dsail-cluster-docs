@@ -890,7 +890,6 @@
   },
   "policy": {
     "cancel_after_hours": 2,
-    "cancel_warn_hours": 0,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
@@ -961,7 +960,6 @@
       "title": "GPU 유휴 잡",
       "values": {
         "slurm_usage_report_cancel_after_hours": 2,
-        "slurm_usage_report_cancel_warn_hours": 0,
         "slurm_usage_report_idle_hours": 2,
         "slurm_usage_report_idle_util_threshold": 5
       }
@@ -1029,7 +1027,6 @@
         },
         "slurm_usage_report_io_cancel_after_hours": 1,
         "slurm_usage_report_io_cancel_jobs": "enforce",
-        "slurm_usage_report_io_cancel_warn_hours": 0.5,
         "slurm_usage_report_io_cancel_window_hours": 3,
         "slurm_usage_report_io_end_processes": "enforce",
         "slurm_usage_report_io_minutes": 15,

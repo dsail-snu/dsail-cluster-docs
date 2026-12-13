@@ -13,7 +13,7 @@ categories: [policy]
   - <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->: 할당받은 GPU의 사용률이 모두 <!-- BEGIN GENERATED: rule:gpu-idle:level -->5% 이하<!-- END GENERATED: rule:gpu-idle:level -->인 채로 <!-- BEGIN GENERATED: rule:gpu-idle:cancel -->2시간<!-- END GENERATED: rule:gpu-idle:cancel --> 이어지면 자동 취소, 본인에게 DM 알림
   - 디버깅을 위해 GPU를 점유하는 세션(셸, 노트북, 서버): **팀 QoS**로 실행, 다 쓰면 바로 반납
   - 로그인 노드 한도: 한 사람당 <!-- BEGIN GENERATED: login:limits:parts -->CPU 12개, 메모리 64 GiB, 프로세스 4,096개<!-- END GENERATED: login:limits:parts -->. 무거운 작업은 Slurm 잡으로 실행
-  - 공유 스토리지 I/O 과다 점유: DM 알림 후 자동 취소 (기준은 [사용 규정](../../policy/rules.md#io)). I/O를 줄이는 방법은
+  - 공유 스토리지 I/O 과다 점유: 자동 취소 후 DM 알림 (기준은 [사용 규정](../../policy/rules.md#io)). I/O를 줄이는 방법은
     [스토리지 안내](../../guide/storage.md#공유-스토리지를-느리게-만들지-않는-법)
   - 공용 모델 캐시(`$SHARED_HF_HUB_CACHE`) 제공: 사용법은 [스토리지 안내](../../guide/storage.md#공용-모델)
   - 컨테이너: Enroot, Pyxis, Podman 이용
