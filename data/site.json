@@ -897,7 +897,6 @@
   },
   "policy": {
     "accounting_known": true,
-    "cancel_after_hours": 2,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
@@ -960,16 +959,15 @@
   },
   "rules": [
     {
-      "action": "notice, cancel",
+      "action": "cancel",
       "active": true,
       "anchor": "policy/rules/#gpu-idle",
       "check": "usage gpu",
       "id": "gpu-idle",
-      "repeat_hours": 1.0,
       "title": "GPU 유휴 잡",
       "title_en": "Jobs leaving GPUs idle",
       "values": {
-        "slurm_usage_report_cancel_after_hours": 2,
+        "cluster_cancel_idle_gpus": "enforce",
         "slurm_usage_report_idle_hours": 2,
         "slurm_usage_report_idle_util_threshold": 5
       }
@@ -993,7 +991,6 @@
       "anchor": "policy/rules/#scratch",
       "check": "usage storage",
       "id": "scratch-purge",
-      "repeat_hours": null,
       "title": "/scratch 정리",
       "title_en": "/scratch purge",
       "values": {
@@ -1033,6 +1030,10 @@
     {
       "action": "limit",
       "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 0,
+      "alert": "LoginProcessKilled",
       "anchor": "policy/rules/#login",
       "check": "usage login-node",
       "id": "login-limits",
@@ -1068,11 +1069,10 @@
       "anchor": "policy/rules/#containers",
       "check": "usage",
       "id": "container-outside-slurm",
-      "repeat_hours": 1.0,
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
       "title_en": "Containers outside Slurm jobs on compute nodes",
       "values": {
-        "cluster_stop_containers": "enforce"
+        "cluster_remove_containers": "enforce"
       }
     },
     {
@@ -1085,7 +1085,6 @@
       "anchor": "policy/rules/#tunnel",
       "check": "usage",
       "id": "tunnel",
-      "repeat_hours": 1.0,
       "title": "터널 프로그램",
       "title_en": "Tunnel programs",
       "values": {
@@ -1118,7 +1117,6 @@
       "anchor": "policy/rules/#gpu-outside-job",
       "check": "usage",
       "id": "gpu-outside-job",
-      "repeat_hours": 1.0,
       "title": "Slurm 잡 밖 GPU 프로세스",
       "title_en": "GPU processes outside Slurm jobs",
       "values": {
@@ -1136,7 +1134,6 @@
       "anchor": "policy/rules/#process-outside-job",
       "check": "usage",
       "id": "process-outside-job",
-      "repeat_hours": 1.0,
       "title": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
       "title_en": "Processes outside Slurm jobs on compute nodes",
       "values": {
@@ -1149,23 +1146,22 @@
       "admins_after_seconds": null,
       "admins_alerts": [
         {
-          "about": "외부 SSH 새 접속을 거부한 노드",
+          "about": "외부 새 접속을 거부한 노드",
           "after_seconds": 0,
-          "alert": "EgressSshRejected",
+          "alert": "EgressConnectionsRejected",
           "person_only": null
         }
       ],
       "after_seconds": 0,
-      "alert": "EgressSshUserRejected",
-      "anchor": "policy/rules/#outbound-ssh",
+      "alert": "EgressConnectionsUserRejected",
+      "anchor": "policy/rules/#outbound-connections",
       "check": "usage",
-      "id": "outbound-ssh",
-      "repeat_hours": 1.0,
-      "title": "외부 SSH 접속 빈도",
-      "title_en": "Outbound SSH rate",
+      "id": "outbound-connections",
+      "title": "외부 새 접속 빈도",
+      "title_en": "Outbound connection rate",
       "values": {
-        "egress_policy_ssh_burst": 30,
-        "egress_policy_ssh_rate": "20/minute"
+        "egress_policy_connection_burst": 30,
+        "egress_policy_connection_rate": "20/minute"
       }
     },
     {
@@ -1178,7 +1174,6 @@
       "anchor": "policy/rules/#gpu-per-node",
       "check": "usage",
       "id": "gpu-per-node",
-      "repeat_hours": null,
       "title": "노드당 GPU 수",
       "title_en": "GPUs per node",
       "values": {
@@ -1850,10 +1845,11 @@
       "scope": [],
       "title_not": [
         "외부 SSH 제한",
+        "외부 SSH 접속 빈도",
         "아웃바운드 SSH"
       ],
-      "use": "외부 SSH 접속 빈도",
-      "why": "How often a person opens new SSH connections from the cluster to one outside address; 빈도 as the logins' rule (SSH 접속 빈도), 외부 for the direction."
+      "use": "외부 새 접속 빈도",
+      "why": "How often a person opens new connections from the cluster to one outside address, SSH and every port but the web's (owner 2026-12-14); 빈도 as the logins' rule (SSH 접속 빈도), 외부 for the direction."
     },
     {
       "not": [

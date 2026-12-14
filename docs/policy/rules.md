@@ -92,17 +92,17 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 명령 하나마다 SSH 접속을 새로 열면 로그인 노드의 모든 사용자가 느려집니다. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(`ControlMaster`). -> [접속하기](../start/connect.md)
 
 <!-- BEGIN GENERATED: rule:ssh-rate -->
-한 사람이 **10분 동안 새 SSH 접속을 100번** 넘게 열면 새 접속이 **10분 동안 차단**됩니다. 차단 중에 계속 시도하면 최대 60분까지 늘어납니다. 열려 있는 접속은 유지됩니다. 90번이 되면 DM으로 미리 알려 드립니다.
+한 사람이 **10분 동안 새 SSH 접속을 100번** 넘게 열면 새 접속이 **10분 동안 차단**됩니다. 차단 중에 계속 시도하면 최대 60분까지 늘어납니다. 열려 있는 접속은 유지됩니다.
 <!-- END GENERATED: rule:ssh-rate -->
 내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage login-node`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
 
-### 외부 SSH 접속 빈도 { #outbound-ssh }
+### 외부 새 접속 빈도 { #outbound-connections }
 
-클러스터에서 밖의 서버로 SSH 접속을 짧은 시간에 여러 번 새로 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(`ControlMaster`).
+클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
 
-<!-- BEGIN GENERATED: rule:outbound-ssh -->
-한 사람이 클러스터에서 밖의 같은 주소로 새 SSH 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부되고 DM으로 알려 드립니다.
-<!-- END GENERATED: rule:outbound-ssh -->
+<!-- BEGIN GENERATED: rule:outbound-connections -->
+한 사람이 클러스터에서 밖의 같은 주소로 웹(HTTP, HTTPS) 말고 SSH를 비롯한 새 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부되고 DM으로 알려 드립니다.
+<!-- END GENERATED: rule:outbound-connections -->
 
 ### 터널 프로그램 { #tunnel }
 
@@ -180,7 +180,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 ### <!-- BEGIN GENERATED: rule:container-outside-slurm:title -->컴퓨팅 노드의 Slurm 잡 밖 컨테이너<!-- END GENERATED: rule:container-outside-slurm:title --> { #containers }
 
 <!-- BEGIN GENERATED: rule:container-outside-slurm -->
-컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동으로 멈춥니다(컨테이너와 데이터는 남습니다). 본인과 관리자에게 알립니다.
+컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동 삭제합니다(볼륨은 남습니다). 본인과 관리자에게 알립니다.
 <!-- END GENERATED: rule:container-outside-slurm -->
 
 ### 로그인 노드의 컨테이너 { #containers-login }
