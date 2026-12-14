@@ -1,7 +1,7 @@
 [project]
 name = "dsail-cluster-docs"
 version = "0"
-description = "User guide for the DSAIL cluster"
+description = "User guide of dsail-cluster"
 requires-python = ">=3.12"
 dependencies = ["zensical==0.1.2"]
 

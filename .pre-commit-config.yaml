@@ -1,7 +1,7 @@
 ---
 # Install with: uv run pre-commit install   (all three hook types, see below)
 # Site rules for the sensitive guard come from the private pattern file:
-#   git config deepops.sensitivePatterns <path to dsail-cluster-config/sensitive-patterns>
+#   git config deepops.sensitivePatterns <path to sensitive-patterns in the cluster's configuration>
 # Without it the guard still runs its built-in secret rules (as CI does).
 minimum_pre_commit_version: "3.5.0"
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
@@ -21,7 +21,7 @@ repos:
       - id: check-yaml
 
   - repo: https://github.com/12kimih/deepops
-    rev: c495332baeea4048d5b409a75efe43c42514f1fe
+    rev: 70d3c10e5651e80547097e79cad070695ab3a9fc
     hooks:
       - {id: sensitive-guard, args: [--site-public]}
       - {id: sensitive-guard-message, args: [--site-public]}
