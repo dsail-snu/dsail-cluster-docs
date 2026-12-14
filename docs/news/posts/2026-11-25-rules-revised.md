@@ -22,7 +22,7 @@ categories: [policy]
 - **<!-- BEGIN GENERATED: window:maintenance:start -->2026-12-09(수) 02:00<!-- END GENERATED: window:maintenance:start -->부터**
   - `/home/data`의 폴더: 소유자의 홈 `/home/<아이디>/from-data/<폴더>`로 이동. 필요한 파일은 미리 백업
 - **<!-- BEGIN GENERATED: time:limits_from -->2026-12-09(수) 10:00<!-- END GENERATED: time:limits_from -->부터**
-  - 스토리지 한도: 한 사람당 `/home` <!-- BEGIN GENERATED: quota:/home:block_hard -->10 TiB<!-- END GENERATED: quota:/home:block_hard -->(파일 <!-- BEGIN GENERATED: quota:/home:inode_hard -->5,000만 개<!-- END GENERATED: quota:/home:inode_hard -->), `/scratch` <!-- BEGIN GENERATED: quota:/scratch:block_hard -->5 TiB<!-- END GENERATED: quota:/scratch:block_hard -->(파일 <!-- BEGIN GENERATED: quota:/scratch:inode_hard -->2,500만 개<!-- END GENERATED: quota:/scratch:inode_hard -->). <!-- BEGIN GENERATED: policy:warn_percent -->90%<!-- END GENERATED: policy:warn_percent -->에 이르면 미리 알림
+  - 스토리지 한도: 한 사람당 `/home` <!-- BEGIN GENERATED: quota:/home:block_hard -->10 TiB<!-- END GENERATED: quota:/home:block_hard -->(파일 <!-- BEGIN GENERATED: quota:/home:inode_hard -->5,000만 개<!-- END GENERATED: quota:/home:inode_hard -->), `/scratch` <!-- BEGIN GENERATED: quota:/scratch:block_hard -->5 TiB<!-- END GENERATED: quota:/scratch:block_hard -->(파일 <!-- BEGIN GENERATED: quota:/scratch:inode_hard -->2,500만 개<!-- END GENERATED: quota:/scratch:inode_hard -->).
   - 한도에 이르면 쓰기 거부, 새 잡 제출 보류. 그 전에 정리 필요
 
 <!-- more -->

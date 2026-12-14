@@ -10,7 +10,6 @@ pin_until: 2027-02-04
 - **<!-- BEGIN GENERATED: day:rules_from -->2026-12-06(일)<!-- END GENERATED: day:rules_from -->부터**
   - <!-- BEGIN GENERATED: rule:io-heavy:title -->공유 스토리지 I/O 과다 점유<!-- END GENERATED: rule:io-heavy:title -->: 자동 취소
     - 과다 점유: 내 `/home` I/O 점유율 <!-- BEGIN GENERATED: rule:io-heavy:share -->30%<!-- END GENERATED: rule:io-heavy:share --> 이상(최근 <!-- BEGIN GENERATED: rule:io-heavy:over -->15분<!-- END GENERATED: rule:io-heavy:over --> 평균)이고, `/home` 응답 시간이 <!-- BEGIN GENERATED: rule:io-heavy:slow -->0.1초<!-- END GENERATED: rule:io-heavy:slow -->를 넘는 컴퓨팅 노드 <!-- BEGIN GENERATED: rule:io-heavy:nodes -->3대<!-- END GENERATED: rule:io-heavy:nodes --> 이상인 상태
-    - 누적 <!-- BEGIN GENERATED: rule:io-heavy:notice -->15분<!-- END GENERATED: rule:io-heavy:notice -->: DM 알림
     - 누적 <!-- BEGIN GENERATED: rule:io-heavy:cancel -->1시간<!-- END GENERATED: rule:io-heavy:cancel -->: 바로 자동 취소하고 DM 알림. <!-- BEGIN GENERATED: rule:io-heavy:targets -->내 잡과 로그인 노드 프로세스<!-- END GENERATED: rule:io-heavy:targets --> 가운데 `/home` I/O 점유율이 큰 것부터, 내 점유율이 <!-- BEGIN GENERATED: rule:io-heavy:share -->30%<!-- END GENERATED: rule:io-heavy:share --> 미만이 될 때까지
     - 누적: 최근 <!-- BEGIN GENERATED: rule:io-heavy:window -->3시간<!-- END GENERATED: rule:io-heavy:window --> 안의 과다 점유 시간 합
     - 내 점유율과 누적 시간: <!-- BEGIN GENERATED: command:usage:io -->`usage io`<!-- END GENERATED: command:usage:io -->
@@ -37,7 +36,7 @@ pin_until: 2027-02-04
 - I/O 과다 점유의 자세한 기준은
   [사용 규정: 공유 스토리지 I/O 과다 점유](../../policy/rules.md#io)에 있습니다. I/O를 줄이는 방법은
   [스토리지 안내](../../guide/storage.md#공유-스토리지를-느리게-만들지-않는-법)에 있습니다.
-- Slurm 잡 밖 GPU 프로세스와 컴퓨팅 노드의 Slurm 잡 밖 컨테이너는 바로 종료하고 그 사용자에게 DM으로 알려 드립니다.
+- Slurm 잡 밖 GPU 프로세스는 바로 종료하고, 컴퓨팅 노드의 Slurm 잡 밖 컨테이너는 바로 삭제합니다(볼륨은 남습니다). 그 사용자에게 DM으로 알려 드립니다.
   터널 프로그램도 금지이며 차단됩니다. 로그인 노드의 컨테이너는 사용할 수 있고, 클러스터에서 연 포트는 외부에서 접속할 수 없습니다.
   자세한 내용은 [사용 규정](../../policy/rules.md)에 있습니다.
 - 2026-12-05(토)로 알려 드렸던 `/home` 점검은 취소되었습니다.
