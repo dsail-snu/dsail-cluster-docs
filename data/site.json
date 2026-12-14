@@ -865,8 +865,8 @@
         "cpus": 24
       }
     },
-    "cpus": 12,
-    "memory_gib": 64,
+    "cpus": 16,
+    "memory_gib": 32,
     "private_dirs": [
       "/tmp",
       "/var/tmp"
@@ -877,6 +877,12 @@
     "hold_disk": "Your disk use on",
     "hold_ended": "Your membership ended on",
     "ssh_rate": "새 SSH 접속 차단"
+  },
+  "names": {
+    "guide": "DSAIL 클러스터 사용 가이드",
+    "name": "dsail-cluster",
+    "title": "DSAIL cluster",
+    "title_ko": "DSAIL 클러스터"
   },
   "paths": {
     "scratch": "/scratch",
@@ -889,6 +895,7 @@
     "software": "/sw"
   },
   "policy": {
+    "accounting_known": true,
     "cancel_after_hours": 2,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": true,
@@ -896,6 +903,7 @@
     "gpu_nodes_gpu_only": false,
     "gpu_nodes_shared": true,
     "gpu_type_defaulted": true,
+    "gpus_by_partition": {},
     "gpus_per_node": [
       1,
       2,
@@ -958,6 +966,7 @@
       "id": "gpu-idle",
       "repeat_hours": 1.0,
       "title": "GPU 유휴 잡",
+      "title_en": "Jobs leaving GPUs idle",
       "values": {
         "slurm_usage_report_cancel_after_hours": 2,
         "slurm_usage_report_idle_hours": 2,
@@ -971,6 +980,7 @@
       "check": "usage storage",
       "id": "disk",
       "title": "스토리지 한도",
+      "title_en": "Storage limit",
       "values": {
         "cluster_user_warn_fraction": 0.9,
         "submit_holds_disk": true
@@ -984,6 +994,7 @@
       "id": "scratch-purge",
       "repeat_hours": null,
       "title": "/scratch 정리",
+      "title_en": "/scratch purge",
       "values": {
         "scratch_space_grace_days": 3,
         "scratch_space_purge_above_fill": 0.8,
@@ -999,6 +1010,7 @@
       "id": "io-heavy",
       "repeat_hours": 1.0,
       "title": "공유 스토리지 I/O 과다 점유",
+      "title_en": "Shared storage I/O hogging",
       "values": {
         "io_cancel_spared_share": 0.06,
         "io_kept_editor_dirs": [
@@ -1041,6 +1053,7 @@
       "check": "usage login-node",
       "id": "login-limits",
       "title": "로그인 노드 한도",
+      "title_en": "Login node limits",
       "values": {}
     },
     {
@@ -1050,6 +1063,7 @@
       "check": "usage login-node",
       "id": "ssh-rate",
       "title": "SSH 접속 빈도",
+      "title_en": "SSH session rate",
       "values": {
         "cluster_user_warn_fraction": 0.9,
         "ssh_rate_block_max_minutes": 60,
@@ -1072,6 +1086,7 @@
       "id": "container-outside-slurm",
       "repeat_hours": 1.0,
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
+      "title_en": "Containers outside Slurm jobs on compute nodes",
       "values": {
         "cluster_stop_containers": "enforce"
       }
@@ -1088,6 +1103,7 @@
       "id": "tunnel",
       "repeat_hours": 1.0,
       "title": "터널 프로그램",
+      "title_en": "Tunnel programs",
       "values": {
         "cluster_end_tunnels": "enforce",
         "egress_policy_mode": "reject",
@@ -1141,6 +1157,7 @@
       "id": "gpu-outside-job",
       "repeat_hours": 1.0,
       "title": "Slurm 잡 밖 GPU 프로세스",
+      "title_en": "GPU processes outside Slurm jobs",
       "values": {
         "cluster_end_gpu_processes": "enforce",
         "slurm_enable_monitoring": true
@@ -1158,6 +1175,7 @@
       "id": "process-outside-job",
       "repeat_hours": 1.0,
       "title": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
+      "title_en": "Processes outside Slurm jobs on compute nodes",
       "values": {
         "cluster_end_processes_outside_jobs": "enforce"
       }
@@ -1181,6 +1199,7 @@
       "id": "outbound-ssh",
       "repeat_hours": 1.0,
       "title": "외부 SSH 접속 빈도",
+      "title_en": "Outbound SSH rate",
       "values": {
         "egress_policy_ssh_burst": 30,
         "egress_policy_ssh_rate": "20/minute"
@@ -1198,6 +1217,7 @@
       "id": "gpu-per-node",
       "repeat_hours": null,
       "title": "노드당 GPU 수",
+      "title_en": "GPUs per node",
       "values": {
         "cluster_cancel_gpu_per_node": "enforce"
       }
@@ -1209,6 +1229,7 @@
       "check": "usage submit",
       "id": "queued-jobs",
       "title": "제출 잡 한도",
+      "title_en": "Submitted job limit",
       "values": {}
     },
     {
@@ -1218,6 +1239,7 @@
       "check": "usage submit",
       "id": "membership-end",
       "title": "소속 기간 종료",
+      "title_en": "Membership end",
       "values": {
         "people_leave_grace_days": 60
       }

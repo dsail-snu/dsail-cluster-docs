@@ -124,7 +124,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 
 ## 로그인 노드 한도 { #login }
 
-로그인 노드는 모두가 함께 쓰는 접속 지점입니다. 안정성을 위해 **사용자별 자원 한도**가 걸려 있습니다. <!-- BEGIN GENERATED: login:limits -->로그인 노드에서는 한 사람이 CPU 12개, 메모리 64 GiB, 프로세스 4,096개까지 쓸 수 있습니다.<!-- END GENERATED: login:limits -->
+로그인 노드는 모두가 함께 쓰는 접속 지점입니다. 안정성을 위해 **사용자별 자원 한도**가 걸려 있습니다. <!-- BEGIN GENERATED: login:limits -->로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.<!-- END GENERATED: login:limits -->
 
 - VSCode 접속, 코드 편집, 가벼운 작업에는 지장이 없는 수준입니다.
 - **무거운 연산은 반드시 Slurm으로 컴퓨팅 노드에 제출**하세요. -> [첫 잡 실행하기](../start/first-job.md)

@@ -1,7 +1,7 @@
 # Zensical site configuration. How its pages are written: deepops docs/deepops/docs-site-writing.md.
 [project]
-site_name = "GPU 클러스터 사용 가이드"
-site_description = "연구실 GPU 클러스터 사용법, 규정, 공지"
+site_name = "DSAIL 클러스터 사용 가이드"
+site_description = "DSAIL 클러스터 사용법, 규정, 공지"
 site_url = "https://dsail-snu.github.io/dsail-cluster-docs/"  # sensitive-guard: allow (public org URL)
 docs_dir = "docs"
 site_dir = "site"
