@@ -101,7 +101,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
 
 <!-- BEGIN GENERATED: rule:outbound-connections -->
-한 사람이 클러스터에서 밖의 같은 주소로 웹(HTTP, HTTPS) 말고 SSH를 비롯한 새 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부되고 DM으로 알려 드립니다.
+한 사람이 클러스터에서 밖의 같은 주소로 웹(HTTP, HTTPS) 말고 SSH를 비롯한 새 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부되고 DM으로 알려 드립니다. 밖의 TCP 25번 포트로는 접속할 수 없습니다.
 <!-- END GENERATED: rule:outbound-connections -->
 
 ### 터널 프로그램 { #tunnel }
