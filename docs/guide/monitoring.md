@@ -129,7 +129,7 @@ htop                    # CPU, 메모리
 ## Slack 알림
 
 - **GPU 사용 현황**: <!-- BEGIN GENERATED: reports:usage -->매시간<!-- END GENERATED: reports:usage --> 갱신되는 클러스터의 GPU 사용 현황이 Slack <!-- BEGIN GENERATED: chat:status -->`#infra-status-dsail`<!-- END GENERATED: chat:status -->에 올라옵니다.
-- **<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> 알림**: <!-- BEGIN GENERATED: rule:gpu-idle -->할당받은 GPU를 한 장도 쓰지 않은 채 **2시간**이 지나면 잡을 **자동으로 취소**한 뒤 알려 드립니다. 그사이 한 장이라도 쓰면 시간은 처음부터 다시 셉니다.<!-- END GENERATED: rule:gpu-idle -->
+- **<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> 알림**: <!-- BEGIN GENERATED: rule:gpu-idle -->할당받은 GPU 중 **한 장이라도** 쓰지 않은 채 **2시간**이 지나면 잡을 **자동으로 취소**한 뒤 알려 드립니다. 시간은 GPU마다 따로 재고, 그 GPU를 쓰면 처음부터 다시 셉니다. 냉각 불량 등 이상이 감지된 GPU는 제외합니다.<!-- END GENERATED: rule:gpu-idle -->
   알림을 받으셨다면 다시 제출하기 전에 코드가 GPU를 쓰는지 확인해 주세요.
   -> [디버깅 규정](../policy/rules.md#디버깅)
 - **잡 알림**: <!-- BEGIN GENERATED: service:job_notices -->잡에 `--mail-type=END,FAIL`(또는 `BEGIN`, `ALL` 등)을 지정하면 잡이 그 상태가 될 때 잡의 소유자에게 DM으로 알려 드립니다. `--mail-user`는 지정하지 않아도 됩니다. 짧은 시간에 알림이 여러 번 생기면 한 메시지로 묶어 보냅니다. 알림은 봇의 홈 탭에서 끌 수 있습니다.<!-- END GENERATED: service:job_notices -->
