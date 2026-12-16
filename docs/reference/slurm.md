@@ -26,11 +26,11 @@
 <!-- BEGIN GENERATED: commands:table -->
 | 명령 | 내용 |
 |---|---|
-| `qos` | 잡 제출에 쓸 수 있는 내 QoS |
+| `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
-| `usage gpu` | 잡의 실제 GPU 사용: 사용률, SM 활동, 메모리, 전력 (실행 중이거나 끝난 잡) |
-| `usage storage` | 내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일 |
+| `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
+| `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
@@ -77,7 +77,7 @@
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 켬) |
 | `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 켬) |
-| `-W`, `--why` | why jobs wait: reason families, then Slurm's codes |
+| `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
 | `--group` | pending jobs above running ones (--no-group: job ID order) |
@@ -277,7 +277,7 @@ QoS마다 선점하는 QoS(`PREEMPTS`)와 선점당하는 QoS(`PREEMPTED BY`)는
 
 ### 선점된 잡의 처리
 
-1. <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡에 곧바로 `--signal`로 정한 신호가 옵니다. 정하지 않았으면 모든 프로세스에 **SIGTERM**이 옵니다.<!-- END GENERATED: slurm:preempt_signal:now --> 막 시작한 잡도 선점될 수 있습니다.
+1. <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡이 선점되면 Slurm이 `--signal`로 지정한 신호를 즉시 보냅니다. 지정하지 않았다면 모든 프로세스에 **SIGTERM**을 보냅니다.<!-- END GENERATED: slurm:preempt_signal:now --> 막 시작한 잡도 선점될 수 있습니다.
 2. 유예 시간(`GraceTime`) 동안 잡은 계속 실행될 수 있습니다. 이 클러스터에서는 <!-- BEGIN GENERATED: slurm:preempt_grace_seconds -->120<!-- END GENERATED: slurm:preempt_grace_seconds -->초입니다.
 3. 유예가 끝나면 Slurm이 잡을 끝내고, 그래도 남은 프로세스는 `KillWait` 뒤 **SIGKILL**로 종료됩니다. 선점부터 SIGKILL까지 최대 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->240<!-- END GENERATED: slurm:sigkill_after_seconds -->초입니다.
 4. 배치 잡은 **requeue**됩니다. 큐로 돌아가 다시 실행되고, 체크포인트가 있으면 거기서 이어 갑니다.
@@ -291,7 +291,7 @@ trap 'touch /scratch/$USER/ckpt.request' TERM
 ```
 
 !!! note "`--signal`을 정한 잡"
-    <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
+    <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->Slurm은 `--signal`로 지정한 신호를 시간이 만료되기 전에도, 잡이 선점될 때도 보냅니다. 선점될 때는 `SIGTERM` 대신 이 신호를 즉시 보냅니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
     둘 다 대비하려면 `trap <명령> USR1 TERM`처럼 두 신호를 모두 받으세요.
 
 트랩은 마지막 순간에 쓰는 수단입니다. **체크포인트를 주기적으로 남기고, 다시 시작하면 이어서 실행되게** 짜 두세요. -> [스토리지 가이드](../guide/storage.md), [잡 레시피](../guide/job-recipes.md)
@@ -316,7 +316,7 @@ trap 'touch /scratch/$USER/ckpt.request' TERM
 | `--gres=gpu:<GPU 타입>:N` (또는 `--gpus=<GPU 타입>:N`) | 그 GPU 타입의 **풀**(그 타입 GPU가 있는 노드 전체)로 제출. Slurm이 가장 먼저 시작할 수 있는 노드를 고릅니다 |
 | GPU를 요청했는데 **타입을 적지 않음** | 기본 타입으로 보정되고 안내 메시지가 나옵니다. 규정에 따라 **항상 타입을 적으세요** |
 | GPU 잡이 `--partition`을 직접 지정 | **무시**하고 그 GPU 타입의 풀로 보냅니다 |
-| `srun`, `salloc`으로 여는 **GPU 세션** | <!-- BEGIN GENERATED: rule:sessions -->`srun`, `salloc`으로 여는 GPU 세션은 기본 QoS로 시작할 수 없습니다. 팀 QoS(`--qos=<팀 QoS>`)로 시작합니다.<!-- END GENERATED: rule:sessions --> |
+| `srun`, `salloc`으로 여는 **GPU 세션** | <!-- BEGIN GENERATED: rule:sessions -->`srun`이나 `salloc`으로 여는 GPU 세션은 기본 QoS로 시작할 수 없습니다. 팀 QoS(`--qos=<팀 QoS>`)를 지정하세요.<!-- END GENERATED: rule:sessions --> |
 | **GPU를 요청하지 않은 잡(CPU 전용 잡)** | CPU 잡이 쓸 수 있는 노드 전체로 제출. GPU 잡 몫의 코어는 따로 보호됩니다 |
 
 - 한 GPU 타입이 여러 파티션에 나뉘어 있어도 하나의 풀처럼 동작합니다. 한쪽 파티션이 꽉 차면 잡은 다른 쪽의 빈 노드로 갑니다.
@@ -407,7 +407,7 @@ sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30,GrpTRES%30
 --container-image=  --container-mounts=  --container-workdir=
 ```
 
-잡 알림: <!-- BEGIN GENERATED: service:job_notices -->잡에 `--mail-type=END,FAIL`(또는 `BEGIN`, `ALL` 등)을 적으면 그 일이 생길 때 잡의 소유자에게 DM으로 알려 드립니다. `--mail-user`는 필요 없습니다. 짧은 사이에 생긴 알림은 한 메시지로 모아 드립니다. 받지 않으려면 봇의 홈 탭에서 끄실 수 있습니다.<!-- END GENERATED: service:job_notices -->
+잡 알림: <!-- BEGIN GENERATED: service:job_notices -->잡에 `--mail-type=END,FAIL`(또는 `BEGIN`, `ALL` 등)을 지정하면 잡이 그 상태가 될 때 잡의 소유자에게 DM으로 알려 드립니다. `--mail-user`는 지정하지 않아도 됩니다. 짧은 시간에 알림이 여러 번 생기면 한 메시지로 묶어 보냅니다. 알림은 봇의 홈 탭에서 끌 수 있습니다.<!-- END GENERATED: service:job_notices -->
 
 `--time`이 파티션 상한보다 길면 제출은 되지만 `PartitionTimeLimit` 사유로 시작하지 못하고 계속 대기합니다. 상한은 `qos`와 `scontrol show partition`으로 확인하세요.
 컨테이너 옵션은 [컨테이너 가이드](../guide/containers.md)에 있습니다.

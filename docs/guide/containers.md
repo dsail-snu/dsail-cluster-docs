@@ -182,7 +182,7 @@ srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=01:00:00 apptainer exec --
 - 비공개 레지스트리는 `apptainer registry login --username <사용자명> docker://<레지스트리 주소>`로
   로그인합니다(NGC는 사용자명이 글자 그대로 `$oauthtoken`). 비밀번호나 토큰은 명령에 적지 말고 묻는 창에 입력하세요.
 
-## 비공개 레지스트리 (인증)
+## 비공개 레지스트리 인증 { #비공개-레지스트리-인증 }
 
 NGC의 일부 이미지나 비공개 레지스트리는 로그인이 필요합니다. Enroot는
 `~/.config/enroot/.credentials` 파일(netrc 형식)에서 인증 정보를 읽습니다.

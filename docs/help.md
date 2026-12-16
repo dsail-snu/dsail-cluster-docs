@@ -15,20 +15,20 @@
 <!-- BEGIN GENERATED: bot:section -->
 ## 봇으로 하는 신청
 
-계정, 차단 해제, 공동작업 폴더, 공유 데이터는 Slack에서 클러스터 봇에게 신청하실 수 있습니다.
-아무 채널에서나 아래 명령을 입력해 주세요.
+아래 항목은 Slack의 클러스터 봇으로 신청하세요.
+명령은 어느 채널에서 입력해도 됩니다.
 
 | 명령 | 역할 |
 |---|---|
 | `/dsail-cluster join` | 클러스터 계정 신청 |
 | `/dsail-cluster leave` | 계정 정리 신청 (졸업 등) |
-| `/dsail-cluster unban` | 로그인 실패로 차단된 IP 주소의 차단 해제 신청 |
+| `/dsail-cluster unban` | 로그인 실패로 차단된 IP 주소 해제 신청 |
 | `/dsail-cluster project` | 공동작업 폴더 신청 (관리: 홈 탭) |
 | `/dsail-cluster data` | 공유 데이터(데이터셋, 모델, 컨테이너 이미지) 신청 |
 | `/dsail-cluster usage` | 규칙별 내 현황 (로그인 노드의 `usage`와 같은 내용) |
 | `/dsail-cluster help` | 명령 목록 |
 
-관리자가 승인하면 봇이 DM으로 알려 드립니다. 봇의 홈 탭에서 내 신청과 공동작업 폴더를 보실 수 있습니다.
+관리자가 승인하면 봇이 DM으로 알려 드립니다. 봇의 홈 탭에서 내 신청과 공동작업 폴더를 확인할 수 있습니다.
 <!-- END GENERATED: bot:section -->
 
 ## 문의할 때 함께 적을 것

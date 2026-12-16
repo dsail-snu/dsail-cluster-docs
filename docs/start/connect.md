@@ -75,7 +75,7 @@ ssh cluster
 ```
 
 !!! tip "IP가 차단됐을 때"
-    <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> 풀린 뒤에는 꼭 SSH 키를 등록해 주세요. -> [도움 받기](../help.md)
+    <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청하세요.<!-- END GENERATED: bot:unban --> 풀린 뒤에는 꼭 SSH 키를 등록해 주세요. -> [도움 받기](../help.md)
 
 ## VS Code로 접속
 

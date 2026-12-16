@@ -8,7 +8,7 @@
 
 비밀번호를 여러 번 틀리면 접속한 IP가 자동으로 차단됩니다.
 
-- **해결**: <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청해 주세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
+- **해결**: <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청하세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
 - **예방**: SSH 키를 등록해 비밀번호 없이 접속하세요. -> [접속하기](../start/connect.md), [접속 보안](../policy/rules.md#접속-보안)
 
 ### 밖에서 접속이 안 돼요
@@ -68,15 +68,15 @@ QoS와 우선순위는 [Slurm 레퍼런스](../reference/slurm.md#qos)에 설명
 <!-- BEGIN GENERATED: submit:refusals -->
 ### `Job violates accounting/QOS policy`
 
-대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **500개**까지 제출해 둘 수 있습니다. 배열 잡은 작업 하나하나를 셉니다. 앞의 잡이 끝나거나 필요 없는 잡을 취소하면 다시 제출할 수 있습니다. 내 잡 수는 `squeue --me -h -r | wc -l`로 봅니다.
+제출 잡 한도를 넘어 제출이 거부되었습니다. 대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **500개**까지 제출할 수 있습니다. 배열 잡은 태스크 수만큼 셉니다. 먼저 제출한 잡이 끝나기를 기다리거나 필요 없는 잡을 취소한 뒤 다시 제출하세요. 지금 내 잡 수는 `squeue --me -h -r | wc -l`로 확인할 수 있습니다.
 
 ### `Your membership ended on`
 
-소속 기간이 끝나 새 잡을 낼 수 없습니다. 실행 중인 잡은 계속 실행되고, 로그인은 메시지에 적힌 날까지 남아 있으니 그 전에 파일을 옮겨 주세요. 기간이 잘못되었다면 관리자에게 알려 주세요.
+계정 종료일이 지나 새 잡을 제출할 수 없습니다. 이미 실행 중인 잡은 계속 실행됩니다. 로그인은 메시지에 적힌 날까지 할 수 있으니 그 전에 파일을 옮겨 주세요. 종료일이 잘못되어 있으면 관리자에게 알려 주세요.
 
 ### `Your disk use on`
 
-메시지에 적힌 곳에서 용량이나 파일 수가 한도에 도달해, 공간을 비울 때까지 새 잡을 낼 수 없습니다. 그곳에는 쓰기도 실패합니다. `usage storage`로 어디에 얼마나 쓰는지와 정리 후보 폴더를 보고 공간을 비우면, 곧 다시 제출할 수 있습니다. 실행 중인 잡은 계속 실행됩니다.
+메시지에 적힌 공간이 용량이나 파일 수 한도에 도달했습니다. 공간을 비울 때까지 그곳에 파일을 더 쓸 수 없고 새 잡도 제출할 수 없습니다. 이미 실행 중인 잡은 계속 실행됩니다. `usage storage`로 사용량과 정리 후보 폴더를 확인해 공간을 비우세요. 비우고 나면 곧 다시 제출할 수 있습니다.
 <!-- END GENERATED: submit:refusals -->
 
 ### `Requested node configuration is not available`
@@ -99,16 +99,18 @@ GPU 타입 이름을 확인하세요. 쓸 수 있는 이름은 `sinfo -o "%G"`�
 
 ## 실행 중 문제
 
-### 코드나 컨테이너에서 GPU가 안 보여요 (`torch.cuda.is_available()`이 `False`)
+### 코드나 컨테이너에서 GPU가 안 보여요
+
+`torch.cuda.is_available()`이 `False`일 때 확인할 것입니다.
 
 - 잡에 `--gres=gpu:<GPU 타입>:<개수>`를 적었는지 확인하세요. 적지 않으면 GPU가 0개입니다.
 - 잡 안에서 `echo $CUDA_VISIBLE_DEVICES`, `nvidia-smi`로 할당된 GPU를 확인하세요.
 - 로그인 노드에서는 GPU가 보이지 않는 것이 정상입니다. 잡 안에서 확인하세요.
 - pip 휠의 CUDA 버전과 드라이버가 맞는지 확인하세요. 잘 모르겠다면 CUDA가 들어 있는 컨테이너를 쓰세요. -> [컨테이너](containers.md)
 
-### 잡이 메모리 부족으로 죽어요 (OOM, `oom-kill`)
+### 잡이 메모리 부족으로 죽어요
 
-잡은 할당받은 메모리까지만 쓸 수 있습니다.
+잡이 OOM(`oom-kill`)으로 끝났을 때입니다. 잡은 할당받은 메모리까지만 쓸 수 있습니다.
 
 - 배치 크기나 데이터로더 워커 수를 줄이세요.
 - 실제 사용량은 끝난 잡이면 `sacct -j <JOBID> --format=JobID,MaxRSS,State`,
@@ -116,16 +118,16 @@ GPU 타입 이름을 확인하세요. 쓸 수 있는 이름은 `sinfo -o "%G"`�
 - GPU 잡의 메모리는 GPU 수에 따라 자동으로 정해지고, `--mem`을 적으면 제출이 거부됩니다. 그래도 모자라면 관리자에게 문의하세요.
   -> [자동 할당](../reference/slurm.md#자동-할당과-라우팅)
 
-### 잡이 갑자기 다시 큐로 돌아갔어요 (REQUEUE)
+### 잡이 갑자기 다시 큐로 돌아갔어요
 
-우선순위가 더 높은 잡에 **선점**됐습니다. 기본 QoS로 제출한 잡은 `<팀 QoS>` 잡에 밀릴 수 있습니다.
+잡 기록에 REQUEUE가 남았다면 우선순위가 더 높은 잡에 **선점**됐습니다. 기본 QoS로 제출한 잡은 `<팀 QoS>` 잡에 밀릴 수 있습니다.
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,State,Reason,Elapsed   # PREEMPTED면 선점 (-D: 다시 큐에 들어가기 전 기록까지)
 qos                                                     # 내 QoS를 선점하는 QoS
 ```
 
-- 선점되면 짧은 유예 시간 뒤 종료됩니다. <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡에 곧바로 `--signal`로 정한 신호가 옵니다. 정하지 않았으면 모든 프로세스에 **SIGTERM**이 옵니다.<!-- END GENERATED: slurm:preempt_signal:now --> `trap`으로 그 신호를 받아 그사이에 체크포인트를 남기세요.
+- 선점되면 짧은 유예 시간 뒤 종료됩니다. <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡이 선점되면 Slurm이 `--signal`로 지정한 신호를 즉시 보냅니다. 지정하지 않았다면 모든 프로세스에 **SIGTERM**을 보냅니다.<!-- END GENERATED: slurm:preempt_signal:now --> `trap`으로 그 신호를 받아 그사이에 체크포인트를 남기세요.
   -> [선점](../reference/slurm.md#선점), [체크포인트](storage.md#체크포인트-선점-대비)
 - 인터랙티브 잡(`srun --pty`)은 큐로 돌아가지 않고 **취소**됩니다.
 

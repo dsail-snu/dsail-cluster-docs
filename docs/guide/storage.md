@@ -16,12 +16,12 @@
 한 잡 동안만 쓰는 파일을 두세요.
 
 <!-- BEGIN GENERATED: login:private_dirs -->
-**2026-12-09(수) 02:00부터** 로그인 노드의 `/tmp`, `/var/tmp`는 사용자마다 따로 있습니다. 서로의 파일은 보이지 않습니다.
+로그인 노드의 `/tmp`, `/var/tmp`는 사용자마다 따로 쓰므로 다른 사용자의 파일이 보이지 않습니다.
 <!-- END GENERATED: login:private_dirs -->
 
 여러 사람이 함께 쓰는 데이터셋, 모델, 컨테이너 이미지는 <!-- BEGIN GENERATED: paths:shared_data -->`/home/shared/datasets`, `/home/shared/models`, `/home/shared/containers`<!-- END GENERATED: paths:shared_data -->에 있습니다(읽기 전용).
-<!-- BEGIN GENERATED: bot:data -->필요한 데이터를 받아 두는 신청은 `/dsail-cluster data`로 하실 수 있습니다.<!-- END GENERATED: bot:data -->
-<!-- BEGIN GENERATED: bot:project -->몇 사람이 함께 쓰는 데이터와 결과는 공동작업 폴더에 두세요. `/dsail-cluster project`로 신청하실 수 있습니다.<!-- END GENERATED: bot:project -->
+<!-- BEGIN GENERATED: bot:data -->필요한 데이터는 `/dsail-cluster data`로 신청하세요. 공유 데이터로 받아 드립니다.<!-- END GENERATED: bot:data -->
+<!-- BEGIN GENERATED: bot:project -->여러 사람이 함께 쓰는 데이터와 결과는 공동작업 폴더에 두세요. 폴더는 `/dsail-cluster project`로 신청하세요.<!-- END GENERATED: bot:project -->
 
 ```bash
 df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
@@ -48,7 +48,7 @@ df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
 ## 공용 모델
 
 <!-- BEGIN GENERATED: models -->
-공용 모델 캐시는 `/home/shared/models/hub`에 있고, 모든 로그인과 잡에서 `SHARED_HF_HUB_CACHE`가 그곳을 가리킵니다. **읽기 전용**이니 `HF_HUB_CACHE`는 그대로 두고, 읽을 때 이 경로를 직접 주세요: `from_pretrained(<모델>, cache_dir=os.environ["SHARED_HF_HUB_CACHE"], local_files_only=True)`, 또는 `HF_HUB_OFFLINE=1 hf download <모델> --cache-dir "$SHARED_HF_HUB_CACHE"`가 출력하는 스냅샷 경로. 그 밖의 모델은 평소처럼 각자의 캐시(`HF_HOME` 아래)에 내려받고, 여럿이 쓸 모델은 관리자에게 요청하세요.
+공용 모델 캐시는 `/home/shared/models/hub`에 있고, 로그인 노드와 잡 어디서나 환경 변수 `SHARED_HF_HUB_CACHE`로 쓸 수 있습니다. **읽기 전용**이므로 `HF_HUB_CACHE`는 바꾸지 말고, 모델을 읽을 때 이 경로를 직접 지정하세요. 코드에서는 `from_pretrained(<모델>, cache_dir=os.environ["SHARED_HF_HUB_CACHE"], local_files_only=True)`를 쓰고, 명령으로는 `HF_HUB_OFFLINE=1 hf download <모델> --cache-dir "$SHARED_HF_HUB_CACHE"`가 출력하는 스냅샷 경로를 쓰세요. 여기에 없는 모델은 각자의 캐시(`HF_HOME` 아래)에 내려받고, 여러 사람이 함께 쓸 모델은 관리자에게 요청하세요.
 <!-- END GENERATED: models -->
 
 ## 공간별 용도
@@ -86,7 +86,7 @@ df -h /home /scratch          # 공간 전체의 용량과 마운트 확인
 trap 'touch /scratch/$USER/ckpt.request' TERM
 ```
 
-<!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal --> 둘 다 대비하려면
+<!-- BEGIN GENERATED: slurm:preempt_signal:signal -->Slurm은 `--signal`로 지정한 신호를 시간이 만료되기 전에도, 잡이 선점될 때도 보냅니다. 선점될 때는 `SIGTERM` 대신 이 신호를 즉시 보냅니다.<!-- END GENERATED: slurm:preempt_signal:signal --> 둘 다 대비하려면
 `trap '...' USR1 TERM`처럼 두 신호를 모두 받으세요. 막 시작한 잡도 선점될 수 있으니 첫 체크포인트는
 일찍 저장하세요. -> [선점](../reference/slurm.md#선점)
 
@@ -116,7 +116,7 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 ## 용량 한도와 정리
 
 <!-- BEGIN GENERATED: quota:section -->
-사람마다 아래 스토리지 한도(용량과 파일 수)가 있습니다. **2026-12-09(수) 10:00부터** 한도에 도달하면 그 공간에 더 쓸 수 없고, 새 잡 제출도 보류됩니다. 사용량이 한도 아래로 내려가면 바로 풀립니다.
+스토리지에는 사용자마다 아래와 같은 용량과 파일 수 한도가 있습니다. **2026-12-09(수) 10:00부터** 한도에 도달하면 그 공간에 더 쓸 수 없고 새 잡도 제출할 수 없습니다. 사용량을 한도 아래로 줄이면 바로 풀립니다.
 
 | 공간 | 용량 한도 | 파일 수 한도 |
 |---|---|---|
@@ -124,10 +124,10 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 | `/home` | 10 TiB | 5,000만 개 |
 | `/scratch` | 5 TiB | 2,500만 개 |
 
-- 파일 수 한도는 용량에 비례합니다(1 TiB당 약 500만 개). 작은 파일 수천만 개는 파일 서버의 모든 사용자를 느리게 하니 묶음 포맷(tar, WebDataset, HDF5, Arrow 등)을 써 주세요.
+- 파일 수 한도는 용량에 비례합니다(1 TiB당 약 500만 개). 작은 파일이 수천만 개 쌓이면 파일 서버가 느려져 모든 사용자가 불편을 겪습니다. 작은 파일은 묶음 포맷(tar, WebDataset, HDF5, Arrow 등)으로 합쳐 두세요.
 <!-- END GENERATED: quota:section -->
 
-- 내 사용량은 `du`로 직접 세지 말고 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 확인하세요: <!-- BEGIN GENERATED: command:usage:storage:what -->내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일<!-- END GENERATED: command:usage:storage:what -->.
+- 내 사용량은 `du`로 직접 세지 말고 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 확인하세요: <!-- BEGIN GENERATED: command:usage:storage:what -->내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일<!-- END GENERATED: command:usage:storage:what -->.
   전체는 Slack의 스토리지 사용 현황(<!-- BEGIN GENERATED: reports:disk -->매일 09:00<!-- END GENERATED: reports:disk -->)으로 봅니다.
 
 ### `/scratch`: 빠른 작업 공간
@@ -135,7 +135,7 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 - 사람마다 `/scratch/<아이디>`가 있습니다. 높은 대역폭이 필요한 실험 데이터를 두는 **빠른 NVMe** 공간입니다.
   작업 중인 파일은 `/scratch`, 오래 둘 파일은 `/home`에 두세요. `/scratch` 바로 아래에는 새 폴더를 만들 수 없으니
   `/scratch/<아이디>` 안을 이용해 주세요.
-- <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 넘으면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 그사이 읽거나 쓴 파일은 남습니다.<!-- END GENERATED: rule:scratch-purge -->
+- <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 그사이 읽거나 쓴 파일은 그대로 둡니다.<!-- END GENERATED: rule:scratch-purge -->
 - 정리는 폴더 단위로 판단합니다. 안의 것이 모두 쓰이지 않은 폴더는 통째로 정리 대상이 되고, 하나라도 쓰이는 폴더는 지우지 않습니다.
   Git 저장소(`.git`), Python 환경(`pyvenv.cfg`, `conda-meta`), 색인이 있는 데이터셋처럼 표시 파일이 있는 폴더는 일부라도 쓰이는 동안 그 안의 어떤 것도 지우지 않습니다.
 - 지워질 파일과 날짜는 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 언제든 확인할 수 있습니다. 같은 목록을

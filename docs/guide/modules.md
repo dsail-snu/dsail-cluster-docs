@@ -63,7 +63,7 @@ nvcc --version               # 로드된 버전 확인
     로그인 노드나 SSH 세션에서는 GPU가 보이지 않을 수 있습니다. GPU는 잡 안에서 확인하세요.
     ([첫 잡 제출](../start/first-job.md))
 
-## Python 환경 (uv)
+## Python 환경 { #python-환경-uv }
 
 Python 환경은 **[uv](https://docs.astral.sh/uv/)를 권장합니다.** 환경은 프로젝트 디렉터리 안에 생기고,
 `uv.lock`이 있어 누가 어디서 실행해도 같은 패키지 버전을 씁니다. 설치가 빠르고, 내려받은 패키지는
@@ -117,7 +117,7 @@ uv run python train.py
 
 다른 예제는 [잡 레시피](job-recipes.md#실행-환경-준비)에 있습니다.
 
-## 공용 소프트웨어 (`/sw`)
+## 공용 소프트웨어 { #공용-소프트웨어-sw }
 
 `/sw`에는 보통 아래 것이 들어 있습니다.
 

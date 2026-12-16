@@ -11,7 +11,7 @@
         "name": "leave"
       },
       {
-        "help": "로그인 실패로 차단된 IP 주소의 차단 해제 신청",
+        "help": "로그인 실패로 차단된 IP 주소 해제 신청",
         "name": "unban"
       },
       {
@@ -128,7 +128,7 @@
         }
       ],
       "summary": "the QoS levels you can submit against",
-      "summary_ko": "잡 제출에 쓸 수 있는 내 QoS",
+      "summary_ko": "쓸 수 있는 QoS와 사용자당 한도",
       "usage": "qos [OPTIONS]"
     },
     "sq": {
@@ -251,7 +251,7 @@
             "-W",
             "--why"
           ],
-          "help": "why jobs wait: reason families, then Slurm's codes",
+          "help": "why jobs wait: reason families, then Slurm's codes and its words for each",
           "metavar": ""
         },
         {
@@ -514,7 +514,7 @@
             }
           ],
           "summary": "what a job's GPUs did: utilisation, SM activity, memory and power, running or finished",
-          "summary_ko": "잡의 실제 GPU 사용: 사용률, SM 활동, 메모리, 전력 (실행 중이거나 끝난 잡)",
+          "summary_ko": "실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력",
           "usage": "usage gpu [OPTIONS] [JOB]"
         },
         {
@@ -588,7 +588,7 @@
             }
           ],
           "summary": "your space and files against their limits, folders worth cleaning, scratch files due to go",
-          "summary_ko": "내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일",
+          "summary_ko": "내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일",
           "usage": "usage storage [OPTIONS]"
         },
         {
@@ -915,7 +915,7 @@
     "inodes_per_tib": 5000000,
     "interactive_jobs": true,
     "interactive_team_qos": true,
-    "leave_grace_days": 60,
+    "leave_grace_days": 14,
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 500,
     "ports_closed": true,
@@ -1109,7 +1109,7 @@
           "about": "Slurm 잡 없이 사용 중인 GPU",
           "after_seconds": 900,
           "alert": "GpuBusyWithoutJob",
-          "person_only": "GPU 메모리만 잡고 있는 프로세스"
+          "person_only": "GPU 메모리만 점유한 프로세스"
         }
       ],
       "after_seconds": 900,
@@ -1141,12 +1141,39 @@
       }
     },
     {
+      "action": "notice, end",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 600,
+      "alert": "LoginLeftoverProcess",
+      "anchor": "policy/rules/#login-leftovers",
+      "check": "usage",
+      "id": "login-leftovers",
+      "title": "로그인 노드 잔여 프로세스",
+      "title_en": "Leftover processes on login nodes",
+      "values": {
+        "login_leftovers_cpu_percent": 1,
+        "login_leftovers_former_mode": "enforce",
+        "login_leftovers_ide_hours": 12,
+        "login_leftovers_ide_mode": "enforce",
+        "login_leftovers_idle_hours": 24,
+        "login_leftovers_idle_mode": "enforce",
+        "login_leftovers_multiplexer_days": 30,
+        "login_leftovers_multiplexer_mode": "enforce",
+        "login_leftovers_stopped_hours": 72,
+        "login_leftovers_stopped_mode": "enforce",
+        "login_leftovers_zombie_minutes": 60,
+        "login_leftovers_zombie_mode": "enforce"
+      }
+    },
+    {
       "action": "notice, refuse",
       "active": true,
       "admins_after_seconds": null,
       "admins_alerts": [
         {
-          "about": "외부 새 접속을 거부한 노드",
+          "about": "외부 새 접속이 거부된 노드",
           "after_seconds": 0,
           "alert": "EgressConnectionsRejected",
           "person_only": null
@@ -1199,10 +1226,10 @@
       "anchor": "policy/rules/#leave",
       "check": "usage submit",
       "id": "membership-end",
-      "title": "소속 기간 종료",
-      "title_en": "Membership end",
+      "title": "계정 종료",
+      "title_en": "Account end",
       "values": {
-        "people_leave_grace_days": 60
+        "people_leave_grace_days": 14
       }
     }
   ],
@@ -1239,6 +1266,11 @@
       },
       {
         "folder": "Storage",
+        "title": "Shared filesystems",
+        "uid": "shared-filesystems"
+      },
+      {
+        "folder": "Storage",
         "title": "NFS and disks",
         "uid": "storage-io"
       },
@@ -1249,7 +1281,9 @@
       }
     ],
     "job_notices": true,
-    "notify": "slack"
+    "notify": "slack",
+    "shared_space": true,
+    "slack": true
   },
   "slurm": {
     "default_time_seconds": 43200,
@@ -1493,7 +1527,7 @@
       "scope": [],
       "title_not": [],
       "use": "공동작업 폴더",
-      "why": "The bot's name for a shared folder (/cluster project), written one way."
+      "why": "The bot's name for a shared folder (/<cluster> project), written one way."
     },
     {
       "not": [
@@ -1795,6 +1829,16 @@
       "not": [],
       "scope": [],
       "title_not": [
+        "로그인 노드 (?:잔류|방치|남은) 프로세스",
+        "(?<!로그인 노드 )잔여 프로세스"
+      ],
+      "use": "로그인 노드 잔여 프로세스",
+      "why": "What people leave running on a login node and no longer use (a process after logout, an editor's server, an unattached tmux), which the rule ends; the title says where, as the compute node rules' do."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
         "(?<!Slurm )잡 밖 프로세스",
         "(?<!컴퓨팅 노드의 )Slurm 잡 밖 프로세스"
       ],
@@ -1886,10 +1930,11 @@
       "not": [],
       "scope": [],
       "title_not": [
-        "구성원 기간"
+        "구성원 기간",
+        "소속 기간"
       ],
-      "use": "소속 기간 종료",
-      "why": "What acts on a person is the end of their membership, not the period itself."
+      "use": "계정 종료",
+      "why": "What acts on a person is the end date of their account, not a period; 소속 reads as a lab or team, which some clusters' people do not belong to."
     },
     {
       "code": "DAY_TITLE",
@@ -2157,6 +2202,137 @@
       "title_not": [],
       "use": "표준 출력",
       "why": "Spaced, as 표준 오류."
+    },
+    {
+      "not": [
+        "(?:되어|보여|쓰여|잊혀|나뉘어|불리어|불리워|닫혀|놓여|담겨|묶여|짜여|잠겨)(?:지|진|질|집|져|졌)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "됩니다, 보입니다, 쓰입니다",
+      "why": "A double passive; one passive ending says it, or the active verb does."
+    },
+    {
+      "not": [
+        "(?:관리자|사용자|사람|서버|봇|시스템|스케줄러|클러스터|Slurm)에 의해"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "관리자가 취소한 잡 (행위자를 주어로)",
+      "why": "\"by the administrator\", translated word for word; the one who acts is the subject. (법에 의해, a ground, passes.)"
+    },
+    {
+      "not": [
+        "(?:함|됨|사용|이용|운영|관리|실행|제출|학습|계산|설정|접속|배포|처리)에 있어서?(?![가-힣])",
+        "(?:함|됨|사용|이용|운영|관리|실행|제출|학습|계산|설정|접속|배포|처리)에 있어서?는"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "잡을 제출할 때, 사용에서",
+      "why": "\"in doing\", translated word for word. After a place (메모리 위에 있어) it says where a thing is, and passes."
+    },
+    {
+      "not": [
+        "피할 수 없이"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "꼭 필요한 급한 경우에만",
+      "why": "\"unavoidably\", translated word for word."
+    },
+    {
+      "not": [
+        "같은 때에"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "동시에",
+      "why": "\"at the same time\", translated word for word."
+    },
+    {
+      "not": [
+        "(?<!화면)(?<!페이지) 가운데(?=[ ,.)\"']|$)(?! 정렬)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "둘 중, 잡 중",
+      "why": "One of several is 중, the shorter word and the one the texts use; 가운데 is the middle of a thing."
+    },
+    {
+      "not": [
+        "(?:가지고|갖고) 있",
+        "(?:갖|가집)(?:습)?니다"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "권한이 있습니다",
+      "why": "\"have\", translated word for word: what a person or a node has is there (있다)."
+    },
+    {
+      "not": [
+        "것이 가능(?:하|한|합|해|했)",
+        "것도 가능(?:하|한|합|해|했)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행할 수 있습니다",
+      "why": "\"it is possible to\", translated word for word."
+    },
+    {
+      "not": [
+        "(?:을|를) 필요로 (?:하|한|합|했)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "GPU가 필요합니다",
+      "why": "\"require\", translated word for word."
+    },
+    {
+      "not": [
+        "않으면 안 (?:되|된|됩|돼)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행해야 합니다",
+      "why": "A double negative for a duty."
+    },
+    {
+      "not": [
+        "에도 불구하고"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "한도가 남아도",
+      "why": "\"despite\", translated word for word; an ending (-어도, -지만) says it."
+    },
+    {
+      "not": [
+        "성공적으로"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "저장했습니다",
+      "why": "\"successfully\": a thing done is a thing that succeeded."
+    },
+    {
+      "not": [
+        "(?:진행|실행|대기|점검|검토|준비|작업|처리) 중에 있"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "점검 중입니다",
+      "why": "\"is in the process of\", translated word for word."
+    },
+    {
+      "not": [
+        "금번",
+        "익일",
+        "상기 (?:내용|사항|명령|링크|절차|표)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "이번, 다음 날, 위 내용",
+      "why": "Office Chinese nobody says; the plain word is as short."
     }
   ],
   "threads": {

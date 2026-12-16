@@ -48,7 +48,7 @@ mkdir -p logs && sbatch train.sbatch
     <!-- BEGIN GENERATED: slurm:max_time_seconds:span -->7일<!-- END GENERATED: slurm:max_time_seconds:span -->까지 됩니다. 필요한 만큼 적으면 backfill로 더 빨리 시작될 수 있습니다.
     QoS마다 따로 정한 상한은 `qos`로 확인하세요.
 
-## 단일 노드 멀티 GPU (DDP)
+## 단일 노드 멀티 GPU { #단일-노드-멀티-gpu-ddp }
 
 같은 노드의 GPU 여러 장을 `torchrun`으로 씁니다.
 
@@ -74,9 +74,9 @@ torchrun --standalone --nproc_per_node="$SLURM_GPUS_ON_NODE" train_ddp.py
 - 노드 사이에 고속 네트워크(인터커넥트)가 없는 클러스터에서는 여러 GPU를 **한 노드 안에서** 쓰는 것이
   원칙입니다. 여러 노드에 걸친 학습이 필요하면 먼저 [관리자에게 문의](../help.md)하세요.
 
-### 여러 노드에 걸친 DDP (꼭 필요할 때만)
+### 여러 노드에 걸친 DDP
 
-노드마다 `torchrun`을 하나씩 띄우고, 모두 잡의 첫 노드에서 만나게(rendezvous) 합니다.
+꼭 필요할 때만 쓰세요. 노드마다 `torchrun`을 하나씩 띄우고, 모두 잡의 첫 노드에서 만나게(rendezvous) 합니다.
 노드마다 같은 수의 GPU를 받습니다.
 
 ```bash
@@ -241,7 +241,7 @@ sbatch --dependency=afterok:$TRAIN eval.sbatch
 
 | 상황 | 받는 신호 | 다시 큐로 |
 |---|---|---|
-| 선점 | <!-- BEGIN GENERATED: slurm:preempt_signal:cell -->곧바로 `--signal`로 정한 신호(없으면 `SIGTERM`), 유예 시간 뒤 종료<!-- END GENERATED: slurm:preempt_signal:cell --> (아래 값) | `--requeue`면 Slurm이 자동으로 |
+| 선점 | <!-- BEGIN GENERATED: slurm:preempt_signal:cell -->`--signal`로 지정한 신호(없으면 `SIGTERM`) 즉시 전달, 유예 시간 뒤 종료<!-- END GENERATED: slurm:preempt_signal:cell --> (아래 값) | `--requeue`면 Slurm이 자동으로 |
 | 시간 만료 직전 | `--signal`로 지정한 신호 (아래는 `USR1`) | 스크립트가 직접 `scontrol requeue` |
 
 주기적으로 체크포인트를 저장하고 시작할 때 마지막 체크포인트에서
@@ -296,7 +296,7 @@ wait "$PID"
 
 !!! note
     `trap`이 동작하려면 학습 프로세스를 `&`로 띄우고 `wait`해야 합니다. 그래야 배치 셸이
-    신호를 받아 처리할 수 있습니다. <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
+    신호를 받아 처리할 수 있습니다. <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->Slurm은 `--signal`로 지정한 신호를 시간이 만료되기 전에도, 잡이 선점될 때도 보냅니다. 선점될 때는 `SIGTERM` 대신 이 신호를 즉시 보냅니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
     체크포인트 저장 위치는 [스토리지](storage.md#체크포인트-선점-대비)에 있습니다.
 
 ## 컨테이너 잡
@@ -325,7 +325,9 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
      python train.py
 ```
 
-## 서버형 잡 (vLLM 등)
+## 서버형 잡 { #서버형-잡-vllm-등 }
+
+vLLM 같은 추론 서버를 잡으로 띄우는 방법입니다.
 
 !!! warning "요청을 기다리는 서버도 GPU를 점유하는 세션"
     대기 중인 vLLM 서버는 요청이 없어도 GPU를 점유하므로 규정의 **GPU를 점유하는 세션**입니다.
@@ -397,12 +399,12 @@ python train.py
 <!-- BEGIN GENERATED: threads:section -->
 ## CPU 스레드 수와 빌드 병렬 수
 
-많은 라이브러리와 빌드 도구는 노드에 달린 CPU 수만큼 스레드나 병렬 작업을 띄웁니다. 로그인 노드나 잡이 받은 CPU는 그보다 적어서, 그대로 두면 받은 CPU를 넘겨 오히려 느려집니다. 그래서 클러스터가 아래 변수를 받은 CPU에 맞게 정해 둡니다.
+라이브러리와 빌드 도구는 할당받은 CPU 수와 관계없이 대개 노드 전체의 CPU 수만큼 스레드나 병렬 작업을 띄웁니다. 할당받은 CPU 수보다 많이 띄우면 오히려 느려지므로, 클러스터가 아래 변수를 할당받은 CPU 수에 맞춰 설정해 둡니다.
 
-- **계산 스레드**: 로그인 노드에서는 쓸 수 있는 CPU 수, 잡 안에서는 태스크 하나의 몫입니다. 몫은 `--cpus-per-task`이고, 그것이 없으면 그 노드에서 받은 CPU를 태스크 수나 GPU 수로 나눈 값입니다.
-- **빌드 병렬 수**: 로그인 노드에서는 쓸 수 있는 CPU 수, 잡 안에서는 그 노드에서 잡이 받은 CPU 수입니다.
+- **계산 스레드**: 로그인 노드에서는 쓸 수 있는 CPU 수, 잡에서는 태스크당 CPU 수(`--cpus-per-task`)에 맞춥니다. `--cpus-per-task`를 지정하지 않은 잡에서는 그 노드에서 할당받은 CPU 수를 태스크 수나 GPU 수로 나눈 값을 씁니다.
+- **빌드 병렬 수**: 로그인 노드에서는 쓸 수 있는 CPU 수, 잡에서는 그 노드에서 할당받은 CPU 수에 맞춥니다.
 
-직접 정한 값과 명령줄의 `make -j`가 우선합니다. 줄이고 싶을 때만 직접 정하세요(예: `export OMP_NUM_THREADS=4`). 늘리면 받은 CPU를 넘겨 느려집니다.
+변수를 직접 설정하거나 명령줄에 `make -j`를 쓰면 그 값이 우선합니다. 값은 줄이고 싶을 때만 직접 설정하세요(예: `export OMP_NUM_THREADS=4`). 늘리면 할당받은 CPU 수를 초과해 느려집니다.
 
 | 변수 | 종류 | 값 |
 |---|---|---|
