@@ -1,11 +1,11 @@
 # 잡 레시피
 
 복사해서 바로 쓰는 `sbatch`/`srun` 스크립트 모음입니다. `<GPU 타입>`, `<팀 QoS>` 같은
-자리표시자만 본인 값으로 바꾸면 됩니다.
+자리표시자만 내 값으로 바꾸세요.
 
-!!! warning "공통 원칙"
-    - 모든 잡은 반드시 [잡 제출 규칙](../policy/rules.md#잡-제출-규칙)을 따라야 합니다.
-    - GPU 잡은 **GPU 타입과 개수만** 적습니다. 파티션, CPU, 메모리는 적지 않습니다.
+!!! warning "모든 잡에 공통"
+    - 모든 잡은 [잡 제출 규칙](../policy/rules.md#잡-제출-규칙)을 따릅니다.
+    - GPU 잡은 **GPU 타입과 개수만** 적습니다. 파티션, CPU, 메모리는 적지 않아도
       GPU 수에 맞춰 자동으로 할당됩니다. ([자동 할당과 라우팅](../reference/slurm.md#자동-할당과-라우팅))
     - CPU 전용 잡은 필요한 CPU 수를 직접 적습니다.
 
@@ -14,10 +14,10 @@
 | 쓸 수 있는 `<GPU 타입>` | `sq` 또는 `sinfo -o "%G"` |
 | 내가 쓸 수 있는 `<팀 QoS>`와 한도 | `qos` |
 
-목차: [단일 GPU](#단일-gpu-배치), [단일 노드 멀티 GPU](#단일-노드-멀티-gpu-ddp),
+목차는 [단일 GPU](#단일-gpu-배치), [단일 노드 멀티 GPU](#단일-노드-멀티-gpu-ddp),
 [CPU 전용](#cpu-전용-잡), [디버그 인터랙티브](#디버그-인터랙티브), [Jupyter](#원격-jupyter-노트북),
 [배열 잡](#배열-잡), [의존성](#잡-의존성), [체크포인트와 재시작](#체크포인트와-재시작),
-[컨테이너](#컨테이너-잡), [서버형 잡](#서버형-잡-vllm-등), [환경 준비](#실행-환경-준비)
+[컨테이너](#컨테이너-잡), [서버형 잡](#서버형-잡-vllm-등), [환경 준비](#실행-환경-준비)입니다.
 
 ## 단일 GPU 배치
 
@@ -43,9 +43,9 @@ python train.py --epochs 50
 mkdir -p logs && sbatch train.sbatch
 ```
 
-!!! tip "`--time`은 적는 편이 유리합니다"
+!!! tip "`--time`은 적는 것이 좋습니다"
     생략하면 실행 시간이 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->으로 정해지고, 적으면 최대
-    <!-- BEGIN GENERATED: slurm:max_time_seconds:span -->7일<!-- END GENERATED: slurm:max_time_seconds:span -->까지 됩니다. 필요한 만큼 적으면 backfill 덕분에 더 빨리 시작될 수 있습니다.
+    <!-- BEGIN GENERATED: slurm:max_time_seconds:span -->7일<!-- END GENERATED: slurm:max_time_seconds:span -->까지 됩니다. 필요한 만큼 적으면 backfill로 더 빨리 시작될 수 있습니다.
     QoS마다 따로 정한 상한은 `qos`로 확인하세요.
 
 ## 단일 노드 멀티 GPU (DDP)
@@ -69,10 +69,10 @@ torchrun --standalone --nproc_per_node="$SLURM_GPUS_ON_NODE" train_ddp.py
 # 또는: python -m torch.distributed.run --standalone --nproc_per_node="$SLURM_GPUS_ON_NODE" train_ddp.py
 ```
 
-- CPU와 메모리는 GPU 수에 비례해 자동으로 따라옵니다.
+- CPU와 메모리는 GPU 수에 비례해 자동으로 할당됩니다.
 - 한 노드에 요청할 수 있는 GPU 수는 그 노드에 달린 GPU 수까지입니다. `sinfo -o "%N %G"`로 확인하세요.
 - 노드 사이에 고속 네트워크(인터커넥트)가 없는 클러스터에서는 여러 GPU를 **한 노드 안에서** 쓰는 것이
-  기본입니다. 여러 노드에 걸친 학습이 필요하면 먼저 [관리자에게 문의](../help.md)하세요.
+  원칙입니다. 여러 노드에 걸친 학습이 필요하면 먼저 [관리자에게 문의](../help.md)하세요.
 
 ### 여러 노드에 걸친 DDP (꼭 필요할 때만)
 
@@ -101,7 +101,7 @@ srun torchrun --nnodes="$SLURM_NNODES" --nproc_per_node="$SLURM_GPUS_ON_NODE" \
 
 ## CPU 전용 잡
 
-GPU가 필요 없는 전처리, 분석 등입니다. **GPU 옵션을 빼면** CPU 잡으로 분류됩니다.
+GPU가 필요 없는 전처리, 분석 등에 씁니다. **GPU 옵션을 빼면** CPU 잡이 됩니다.
 CPU 잡은 각 노드에서 GPU 잡 몫으로 남겨 둔 코어를 뺀 나머지 코어에서 실행됩니다.
 
 ```bash
@@ -120,14 +120,14 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 ## 디버그 인터랙티브
 
 GPU를 점유하는 인터랙티브 셸은 `<팀 QoS>`로 실행하고, 다 쓰면 즉시 빠져나오세요.
-([GPU 점유 규정](../policy/rules.md#디버깅))
+([GPU를 점유하는 세션의 규칙](../policy/rules.md#디버깅))
 
 ```bash
 srun --qos=<팀 QoS> --time=04:00:00 \
      --gres=gpu:<GPU 타입>:1 --pty bash -i
 ```
 
-셸 안에서:
+셸 안에서 확인합니다.
 
 ```bash
 nvidia-smi
@@ -135,22 +135,22 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 exit          # 끝나면 반드시 빠져나와 GPU를 반납합니다
 ```
 
-### 짧은 실행을 반복할 때: 한 번 잡고 그 안에서 반복
+### 짧은 실행 반복
 
-반복 실행이 필요하면 GPU를 **한 번만** 잡고 그 안에서 반복하세요. 디버깅하며 짧은 잡을 `<팀 QoS>`로 계속 새로 내면,
+짧게 여러 번 실행하려면 GPU를 **한 번만** 할당받고 그 안에서 반복하세요. 디버깅하며 짧은 잡을 `<팀 QoS>`로 계속 새로 내면
 낼 때마다 다른 사람의 기본 QoS 잡을 선점할 수 있습니다. 선점된 잡은 처음부터 다시 실행됩니다.
 
 ```bash
 salloc --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=02:00:00   # 이 터미널은 닫지 않음
-# 다른 터미널(로그인 노드)에서, 할당 안에서 명령을 반복 실행:
+# 다른 터미널(로그인 노드)에서 할당 안의 명령을 반복 실행
 srun --jobid=<JOBID> --overlap python train.py --epochs 1
 ```
 
-`/home`은 모든 노드가 공유하므로, 로그인 노드에서 고친 코드가 컴퓨팅 노드에서도 바로 보입니다.
-할당은 아무것도 실행하지 않을 때도 GPU를 계속 점유합니다. **끝나면 바로** `exit`(salloc 터미널) 또는
+`/home`은 모든 노드가 함께 쓰니 로그인 노드에서 고친 코드가 컴퓨팅 노드에서도 바로 보입니다.
+할당은 아무것도 실행하지 않을 때도 GPU를 점유합니다. **끝나면 바로** `exit`(salloc 터미널) 또는
 `scancel <JOBID>`로 반납하세요.
 
-### 실행 중인 내 잡의 노드에 들어가기 { #이미-돌고-있는-내-잡의-노드에-들어가기 }
+### 실행 중인 내 잡의 노드 접속 { #이미-돌고-있는-내-잡의-노드에-들어가기 }
 
 ```bash
 squeue --me
@@ -158,13 +158,13 @@ srun --jobid=<JOBID> --overlap --pty bash -i   # 그 잡의 노드에서 셸
 htop; nvidia-smi; nvtop                         # 상태 확인
 ```
 
-자원을 새로 잡지 않고 기존 잡 안으로 들어가므로, GPU 점유 세션 규칙이 적용되지 않습니다.
-자세한 모니터링은 [모니터링](monitoring.md)을 보세요.
+자원을 새로 할당받지 않고 실행 중인 잡 안으로 들어가므로, GPU를 점유하는 세션의 규칙과는 관계없습니다.
+자세한 모니터링 방법은 [모니터링](monitoring.md)에 있습니다.
 
 ## 원격 Jupyter 노트북
 
 Jupyter도 **GPU를 점유하는 세션**입니다. `<팀 QoS>`로 실행하고, 다 쓰면
-즉시 종료하세요. 컴퓨팅 노드에서 노트북을 띄우고 SSH 터널로 접속합니다.
+바로 종료하세요. 컴퓨팅 노드에서 노트북을 띄우고 SSH 터널로 접속합니다.
 
 ```bash
 #!/bin/bash
@@ -181,18 +181,18 @@ echo "    ssh -N -L ${PORT}:$(hostname):${PORT} -p <SSH 포트> <아이디>@<로
 jupyter lab --no-browser --ip=0.0.0.0 --port=${PORT}
 ```
 
-제출 후 로그(`logs/jupyter-<JOBID>.out`)에 찍힌 토큰 URL과 터널 명령을 확인하고,
-**본인 PC에서 직접** 터널을 연 뒤 브라우저로 `http://localhost:8888` 에 접속하세요.
-`<로그인 주소>`와 `<SSH 포트>`는 [접속하기](../start/connect.md)를 참고하세요.
+제출한 뒤 로그(`logs/jupyter-<JOBID>.out`)에 찍힌 토큰 URL과 터널 명령을 확인하고,
+**내 PC에서** 터널을 연 뒤 브라우저로 `http://localhost:8888`에 접속하세요.
+`<로그인 주소>`와 `<SSH 포트>`는 [접속하기](../start/connect.md)에 있습니다.
 
 !!! note
-    같은 노드에서 다른 사람이 같은 포트를 쓰고 있으면 Jupyter가 다른 포트로 뜹니다.
+    같은 노드에서 다른 사람이 같은 포트를 쓰면 Jupyter가 다른 포트로 뜹니다.
     로그에 찍힌 실제 포트로 터널을 여세요.
 
 ## 배열 잡
 
 같은 스크립트를 인자만 바꿔 여러 번 돌릴 때(하이퍼파라미터 스윕 등) 씁니다.
-태스크 하나하나가 따로 된 잡처럼 자원을 할당받아 실행됩니다.
+태스크마다 따로 자원을 할당받아 실행됩니다.
 
 ```bash
 #!/bin/bash
@@ -210,11 +210,11 @@ python train.py --lr "$LR"
 ```
 
 !!! tip
-    `%4`처럼 **동시 실행 수를 제한**해 주세요(권장). 그래야 다른 사람이 쓸 GPU가 남습니다.
+    `%4`처럼 **동시 실행 수를 제한**해 주세요. 그래야 다른 사람이 쓸 GPU가 남습니다.
 
 ## 잡 의존성
 
-앞 잡이 끝난 뒤에 다음 잡을 시작하게 묶습니다. 전처리 -> 학습 -> 평가 같은 파이프라인에 씁니다.
+앞 잡이 끝난 뒤 다음 잡이 시작되게 묶습니다. 전처리 -> 학습 -> 평가 같은 파이프라인에 씁니다.
 
 ```bash
 PRE=$(sbatch --parsable preprocess.sbatch)
@@ -230,22 +230,22 @@ sbatch --dependency=afterok:$TRAIN eval.sbatch
 | `after:<JOBID>` | 앞 잡이 시작되면 시작 |
 | `singleton` | 같은 이름의 내 잡이 한 번에 하나씩만 실행 |
 
-- 여러 잡을 기다리려면 `afterok:<JOBID1>:<JOBID2>` 처럼 콜론으로 잇습니다.
-- 앞 잡이 실패해 조건을 영영 만족할 수 없으면 뒤 잡은 `DependencyNeverSatisfied`로 대기에
+- 여러 잡을 기다리려면 `afterok:<JOBID1>:<JOBID2>`처럼 콜론으로 잇습니다.
+- 앞 잡이 실패해 조건을 만족할 수 없게 되면 뒤 잡은 `DependencyNeverSatisfied`로 대기 상태에
   남습니다. `scancel`로 지우세요.
 
 ## 체크포인트와 재시작
 
 기본 QoS 잡은 [선점](../reference/slurm.md#선점)될 수 있고, 긴 학습은 실행 시간 한도에
-걸릴 수 있습니다. 두 경우 잡이 받는 신호가 다릅니다.
+걸릴 수 있습니다. 두 경우에 잡이 받는 신호가 다릅니다.
 
 | 상황 | 받는 신호 | 다시 큐로 |
 |---|---|---|
 | 선점 | <!-- BEGIN GENERATED: slurm:preempt_signal:cell -->곧바로 `--signal`로 정한 신호(없으면 `SIGTERM`), 유예 시간 뒤 종료<!-- END GENERATED: slurm:preempt_signal:cell --> (아래 값) | `--requeue`면 Slurm이 자동으로 |
 | 시간 만료 직전 | `--signal`로 지정한 신호 (아래는 `USR1`) | 스크립트가 직접 `scontrol requeue` |
 
-주기적으로 체크포인트를 저장하고, 시작할 때 마지막 체크포인트에서
-이어가도록 만들어 두면 다시 큐에 들어가도 손해가 적습니다.
+주기적으로 체크포인트를 저장하고 시작할 때 마지막 체크포인트에서
+이어 가게 해 두면, 다시 큐에 들어가도 잃는 것이 적습니다.
 
 ```bash
 #!/bin/bash
@@ -283,25 +283,25 @@ PID=$!
 wait "$PID"
 ```
 
-학습 코드 쪽에서 할 일:
+학습 코드에서 할 일입니다.
 
 - 일정 스텝마다 `$CKPT_DIR`에 저장합니다. 임시 파일에 쓴 뒤 이름을 바꾸면 저장 도중
   끊겨도 마지막 체크포인트가 깨지지 않습니다.
 - 학습 중의 체크포인트는 빠른 `/scratch`에 두고, **계속 보관할 체크포인트(최종 모델 등)는 `/home`으로
   옮기세요.** `/scratch`에서 <!-- BEGIN GENERATED: policy:stale_days -->60<!-- END GENERATED: policy:stale_days -->일 동안 아무도 읽거나 쓰지 않은 파일은 자동으로 정리됩니다([스토리지](storage.md#용량-한도와-정리)).
-- 시작할 때 `$CKPT_DIR`에 체크포인트가 있으면 불러와서 이어갑니다.
-- `SIGUSR1`이나 `SIGTERM`을 받으면 즉시 체크포인트를 저장하고 종료합니다. 선점 유예 시간
+- 시작할 때 `$CKPT_DIR`에 체크포인트가 있으면 불러와 이어 갑니다.
+- `SIGUSR1`이나 `SIGTERM`을 받으면 바로 체크포인트를 저장하고 종료합니다. 선점 유예 시간
   (<!-- BEGIN GENERATED: slurm:preempt_grace_seconds -->120<!-- END GENERATED: slurm:preempt_grace_seconds -->초) 안에 저장이 끝나야 합니다.
 - 막 시작한 잡도 선점될 수 있으니 첫 체크포인트는 일찍 저장하세요.
 
 !!! note
     `trap`이 동작하려면 학습 프로세스를 `&`로 띄우고 `wait`해야 합니다. 그래야 배치 셸이
     신호를 받아 처리할 수 있습니다. <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
-    체크포인트 저장 위치는 [스토리지](storage.md#체크포인트-선점-대비)를 참고하세요.
+    체크포인트 저장 위치는 [스토리지](storage.md#체크포인트-선점-대비)에 있습니다.
 
 ## 컨테이너 잡
 
-Docker/NGC 이미지를 Slurm 잡에서 바로 실행합니다. 자세한 내용은 [컨테이너](containers.md)를 보세요.
+Docker/NGC 이미지를 Slurm 잡에서 바로 실행합니다. 자세한 내용은 [컨테이너](containers.md)에 있습니다.
 
 ```bash
 # 인터랙티브 컨테이너 셸 (GPU를 점유하므로 팀 QoS로)
@@ -327,9 +327,9 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
 
 ## 서버형 잡 (vLLM 등)
 
-!!! warning "요청을 기다리는 서버도 GPU 점유입니다"
-    대기 중인 vLLM 서버는 요청이 없어도 GPU를 잡고 있으므로, 규정상 **GPU를 점유하는 세션**입니다.
-    `<팀 QoS>`로 실행하고, 다 쓰면 즉시 종료하세요.
+!!! warning "요청을 기다리는 서버도 GPU를 점유하는 세션"
+    대기 중인 vLLM 서버는 요청이 없어도 GPU를 점유하므로 규정의 **GPU를 점유하는 세션**입니다.
+    `<팀 QoS>`로 실행하고, 다 쓰면 바로 종료하세요.
 
 ```bash
 #!/bin/bash
@@ -345,12 +345,12 @@ echo "Serving on $(hostname):${PORT}. 내 PC에서 SSH 터널로 접속하세요
 vllm serve <모델> --port ${PORT}
 ```
 
-요청을 처리한 뒤 **스스로 자원을 반납**하는 자동화 파이프라인으로 설계했다면 일반 잡으로
+요청을 처리한 뒤 **스스로 자원을 반납**하는 자동화 파이프라인이라면 일반 잡으로
 제출해도 됩니다.
 
 ## 실행 환경 준비
 
-배치 스크립트 안에서 환경을 활성화하는 패턴입니다. 로그인 노드에서 활성화한 환경은
+배치 스크립트 안에서 환경을 활성화하는 방법입니다. 로그인 노드에서 활성화한 환경은
 잡으로 전달되지 않으니 **항상 스크립트 안에서** 준비하세요.
 
 ```bash
@@ -358,21 +358,21 @@ vllm serve <모델> --port ${PORT}
 cd ~/myproject
 uv run python train.py
 
-# (B) CUDA 모듈 (module avail cuda 로 사용 가능 버전 확인)
+# (B) CUDA 모듈 (module avail cuda로 설치된 버전 확인)
 module load cuda/<버전>
 ```
 
-자세한 내용은 [소프트웨어 모듈](modules.md)을 보세요.
+자세한 내용은 [소프트웨어 모듈](modules.md)에 있습니다.
 
 ### 실행 환경 묶어서 쓰기
 
-가상환경은 작은 파일 수천 개로 이루어져 있습니다. 잡마다 이 파일들을 공유 스토리지에서 읽으면 파일 서버에 부담이 됩니다.
-그러니 한 번 만들어 **파일 하나로 묶어** `/home`에 두고, 잡이 시작할 때 그 잡의 `/tmp`에 풀어서 쓰세요.
+가상환경은 작은 파일 수천 개로 되어 있어, 잡마다 공유 스토리지에서 읽으면 파일 서버에 부담이 됩니다.
+한 번 만들어 **파일 하나로 묶어** `/home`에 두고, 잡이 시작할 때 그 잡의 `/tmp`에 풀어 쓰세요.
 
-uv 가상환경은 만들 때의 경로를 안에 적어 둡니다. 다른 경로에 풀어서 쓰려면 `--relocatable`로 만드세요.
+uv 가상환경에는 만들 때의 경로가 적혀 있습니다. 다른 경로에 풀어 쓰려면 `--relocatable`로 만드세요.
 
 ```bash
-# 로그인 노드에서 한 번 (프로젝트에 uv.lock 이 있을 때)
+# 로그인 노드에서 한 번 (프로젝트에 uv.lock이 있을 때)
 cd ~/myproject
 uv venv --relocatable .venv
 uv sync --frozen
@@ -380,7 +380,7 @@ tar -I "zstd -T$(nproc)" -cf ~/myproject-venv.tar.zst .venv
 ```
 
 ```bash
-# 잡 스크립트 안에서 (/tmp 는 잡마다 따로 있고 잡이 끝나면 지워집니다)
+# 잡 스크립트 안에서 (/tmp는 잡마다 따로 있고 잡이 끝나면 지워집니다)
 tar --zstd -xf ~/myproject-venv.tar.zst -C /tmp
 source /tmp/.venv/bin/activate
 python train.py
@@ -389,10 +389,10 @@ python train.py
 - 잡 안에서는 uv와 pip의 패키지 캐시(`UV_CACHE_DIR`, `PIP_CACHE_DIR`)가 이미 잡의 `/tmp`를 가리킵니다.
   -> [환경 변수](storage.md#환경-변수)
 
-- 묶을 때는 gzip 대신 zstd를 씁니다(`tar -I "zstd -T$(nproc)"`). 압축하고 푸는 속도가 훨씬 빨라서, 잡이 시작할 때 기다리는 시간이 줄어듭니다.
-- 의존성을 바꿨으면 다시 `uv sync --frozen` 하고 묶습니다.
-- 가상환경의 Python은 만들 때 쓴 인터프리터를 가리킵니다. `uv python install`로 홈에 받은 Python이면, 홈은 모든 노드에서 같으므로 그대로 동작합니다.
-- 컨테이너 이미지(`.sqsh`, 파일 하나)도 같은 효과입니다. -> [컨테이너 잡](#컨테이너-잡)
+- 묶을 때는 gzip 대신 zstd를 씁니다(`tar -I "zstd -T$(nproc)"`). 압축하고 푸는 속도가 훨씬 빨라 잡이 시작할 때 기다리는 시간이 줄어듭니다.
+- 의존성을 바꿨다면 `uv sync --frozen`을 다시 실행하고 묶습니다.
+- 가상환경의 Python은 만들 때 쓴 인터프리터를 가리킵니다. `uv python install`로 홈에 받은 Python이라면 홈은 모든 노드에서 같으니 그대로 동작합니다.
+- 컨테이너 이미지(`.sqsh`, 파일 하나)도 효과가 같습니다. -> [컨테이너 잡](#컨테이너-잡)
 
 <!-- BEGIN GENERATED: threads:section -->
 ## CPU 스레드 수와 빌드 병렬 수
@@ -432,15 +432,15 @@ python train.py
 |---|---|---|
 | `--gres=gpu:<GPU 타입>:N` | GPU 타입, 개수 | GPU 잡은 **항상 명시** |
 | `--job-name=` | 잡 이름 | 알아보기 쉬운 이름 |
-| `--qos=` | QoS | GPU 점유 세션, 우선 실행이 필요할 때 `<팀 QoS>` |
+| `--qos=` | QoS | GPU를 점유하는 세션, 우선 실행이 필요할 때 `<팀 QoS>` |
 | `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만. 상한은 `qos`로 확인 |
 | `--cpus-per-task=` | 태스크당 CPU | CPU 전용 잡만. GPU 잡은 **생략** |
 | `--nodes=1` | 노드 수 | 멀티 GPU는 단일 노드 권장 |
 | `--output=` / `--error=` | 로그 파일 | `logs/%x-%j.out` 패턴 |
-| `--array=A-B%C` | 배열 잡(동시 C개) | 스윕에 유용 |
-| `--dependency=` | 잡 의존성 | 파이프라인에 유용 |
+| `--array=A-B%C` | 배열 잡(동시 C개) | 스윕 |
+| `--dependency=` | 잡 의존성 | 파이프라인 |
 | `--requeue`, `--signal=` | 재시작, 종료 전 신호 | 긴 잡, 선점 대비 |
 | `--mem=`, `--partition=` | 메모리, 파티션 | GPU 잡은 **생략**. 메모리는 거부, 파티션은 무시 ([처리 규칙](../reference/slurm.md#자동-할당과-라우팅)) |
 
-전체 옵션과 환경 변수는 [Slurm 레퍼런스](../reference/slurm.md#자주-쓰는-옵션)를 보세요.
-잡이 시작되지 않거나 실패하면 [문제 해결](troubleshooting.md)을 확인하세요.
+전체 옵션과 환경 변수는 [Slurm 레퍼런스](../reference/slurm.md#자주-쓰는-옵션)에 있습니다.
+잡이 시작되지 않거나 실패하면 [문제 해결](troubleshooting.md)을 보세요.

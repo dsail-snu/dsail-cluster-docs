@@ -10,7 +10,7 @@
 | `#infra-status-dsail` | 클러스터 상태: GPU 사용 현황, 주간 GPU 사용 현황, 스토리지 사용 현황 |
 <!-- END GENERATED: chat:channels -->
 
-먼저 [자주 묻는 질문과 문제 해결](guide/troubleshooting.md)에 같은 증상이 있는지 확인하세요.
+문의하기 전에 [자주 묻는 질문과 문제 해결](guide/troubleshooting.md)에 같은 증상이 있는지 확인해 주세요.
 
 <!-- BEGIN GENERATED: bot:section -->
 ## 봇으로 하는 신청
@@ -34,9 +34,9 @@
 ## 문의할 때 함께 적을 것
 
 - **잡 ID** (`JOBID`)
-- **언제** 일어났는지 (시각)
-- **정확한 오류 메시지** (요약하지 말고 그대로 복사)
-- **무엇을 시도했는지** (실행한 명령, 바꿔 본 것)
+- **일어난 시각**
+- **오류 메시지 전문** (요약하지 말고 그대로 복사)
+- **시도한 것** (실행한 명령, 바꿔 본 것)
 
 ```bash
 scontrol show job <JOBID>      # 실행 중이거나 막 끝난 잡
@@ -45,7 +45,7 @@ sacct -j <JOBID>               # 끝난 잡
 
 ## 급한 장애
 
-클러스터 전체가 멈추는 등 급한 장애는 <!-- BEGIN GENERATED: chat:help -->`#infra-help`<!-- END GENERATED: chat:help -->에 메시지를 올리고 관리자를 멘션해 주세요.
+클러스터 전체가 멈추는 것 같은 급한 장애는 <!-- BEGIN GENERATED: chat:help -->`#infra-help`<!-- END GENERATED: chat:help -->에 메시지를 올리고 관리자를 멘션해 주세요.
 
-- 아무에게나 개인 메시지(DM)를 보내지 마세요. 모두가 볼 수 있는 채널에 올려야 같은 문제를 겪는 사람도 도움을 받습니다.
+- 개인 메시지(DM) 대신 채널에 올려 주세요. 같은 문제를 겪는 사람도 답을 볼 수 있습니다.
 - 처리 순서는 관리자가 정합니다.

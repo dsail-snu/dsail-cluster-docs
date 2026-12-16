@@ -6,18 +6,18 @@ Docker/NGC 이미지를 **Slurm 잡 안에서** 실행하는 방법입니다.
 |---|---|
 | Enroot | root 권한 없이 동작하는 컨테이너 런타임 |
 | Pyxis | Enroot를 `srun`/`sbatch`에 붙여 주는 Slurm 플러그인 |
-| Podman | root 권한 없이 이미지를 만들고 실행하는 도구 (잡 안에서 이미지를 빌드할 때) |
-| Apptainer | 이미지를 SIF 파일 하나로 받아 실행하는 런타임 (옛 이름 Singularity) |
+| Podman | root 권한 없이 이미지를 만들고 실행하는 도구(잡 안에서 이미지를 빌드할 때) |
+| Apptainer | 이미지를 SIF 파일 하나로 받아 실행하는 런타임(옛 이름 Singularity) |
 
-Slurm 잡에서 컨테이너를 돌릴 때는 **Enroot와 Pyxis**를, 이미지를 직접 만들 때는 **Podman**을 이용해 주세요.
-Apptainer(Singularity) 이미지를 쓰던 워크플로는 [Apptainer](#apptainer)로 그대로 실행할 수 있습니다.
+Slurm 잡에서 컨테이너를 돌릴 때는 **Enroot와 Pyxis**를, 이미지를 직접 만들 때는 **Podman**을 쓰세요.
+Apptainer(Singularity) 이미지로 하던 작업은 [Apptainer](#apptainer)로 그대로 실행할 수 있습니다.
 
-!!! question "왜 Docker가 아닌가요?"
-    여러 사람이 함께 쓰는 클러스터에서는 root 권한 없이 안전하게 컨테이너를 돌려야 합니다.
+!!! question "Docker를 쓰지 않는 이유"
+    여러 사람이 함께 쓰는 클러스터에서는 root 권한 없이 컨테이너를 돌려야 안전합니다.
     Enroot는 root 권한 없이 사용자 네임스페이스(user namespace)로 동작하고, Pyxis는 Enroot를 Slurm 잡에
-    연결해 줍니다.
+    연결합니다.
 
-설치된 버전이 궁금하면 컴퓨팅 노드에서 확인하세요.
+설치된 버전은 컴퓨팅 노드에서 확인하세요.
 
 ```bash
 enroot version
@@ -25,7 +25,7 @@ apptainer --version
 srun --help | grep container      # Pyxis 옵션이 보이면 사용 가능
 ```
 
-## 가장 쉬운 방법: `--container-image`
+## `--container-image`로 실행
 
 `srun`/`sbatch`에 `--container-image`를 붙이면 Slurm이 이미지를 받아 컨테이너 안에서
 명령을 실행합니다.
@@ -43,8 +43,8 @@ srun --qos=<팀 QoS> --time=04:00:00 \
 ```
 
 - `<태그>`는 [NGC 카탈로그](https://catalog.ngc.nvidia.com/)에서 확인하세요.
-- 셸 안에서 `nvidia-smi`, `python -c "import torch; print(torch.__version__)"` 로 확인합니다.
-- GPU를 점유하는 세션의 규칙은 [디버깅 규정](../policy/rules.md#디버깅)을 보세요.
+- 셸 안에서 `nvidia-smi`, `python -c "import torch; print(torch.__version__)"`로 확인합니다.
+- GPU를 점유하는 세션의 규칙은 [디버깅 규정](../policy/rules.md#디버깅)에 있습니다.
 
 ### 배치
 
@@ -63,8 +63,8 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
 
 ### 이미지 주소 형식
 
-Enroot 표기는 `<레지스트리>#<이미지>:<태그>` 입니다. 레지스트리와 이미지 사이가 `/`가 아니라
-`#`인 점에 주의하세요.
+Enroot 표기는 `<레지스트리>#<이미지>:<태그>`입니다. 레지스트리와 이미지 사이에 `/`가 아니라
+`#`을 씁니다.
 
 | 출처 | 예시 |
 |---|---|
@@ -79,7 +79,7 @@ Enroot 표기는 `<레지스트리>#<이미지>:<태그>` 입니다. 레지스�
 | `--container-image=` | 이미지 주소 또는 `.sqsh` 파일 경로 |
 | `--container-mounts=SRC:DST[,SRC2:DST2]` | 호스트 경로를 컨테이너에 마운트. `:ro`를 붙이면 읽기 전용 |
 | `--container-workdir=` | 컨테이너 안 작업 디렉터리 |
-| `--container-name=NAME` | 컨테이너에 이름을 붙여 같은 잡의 다음 step에서 **재사용** |
+| `--container-name=NAME` | 컨테이너에 이름을 붙여 같은 잡의 다음 step에서 **다시 사용** |
 | `--container-save=PATH.sqsh` | 컨테이너 상태를 squashfs 파일로 저장 |
 | `--container-mount-home` / `--no-container-mount-home` | 홈 자동 마운트 켜기, 끄기 |
 | `--container-entrypoint` / `--no-container-entrypoint` | 이미지의 ENTRYPOINT 실행 여부 |
@@ -87,11 +87,11 @@ Enroot 표기는 `<레지스트리>#<이미지>:<태그>` 입니다. 레지스�
 
 !!! note "기본 동작은 클러스터마다 다릅니다"
     홈 자동 마운트, ENTRYPOINT 실행 여부 같은 기본값은 클러스터 설정에 따라 다릅니다.
-    원하는 동작이 있으면 위 옵션으로 명시하는 편이 안전합니다.
+    원하는 동작이 있으면 위 옵션으로 직접 적으세요.
 
 ## 마운트
 
-컨테이너 안에서는 마운트한 경로만 보입니다. 데이터나 코드가 있는 경로를 꼭 마운트하세요.
+컨테이너 안에서는 마운트한 경로만 보이니, 데이터와 코드가 있는 경로를 꼭 마운트하세요.
 
 ```bash
 --container-mounts=$HOME:$HOME                                  # 홈
@@ -100,16 +100,16 @@ Enroot 표기는 `<레지스트리>#<이미지>:<태그>` 입니다. 레지스�
 --container-mounts=$HOME:$HOME,$HOME/data:/data:ro              # 여러 개는 쉼표로
 ```
 
-어떤 경로를 어디에 두면 좋은지는 [스토리지](storage.md)를 보세요.
+무엇을 어디에 둘지는 [스토리지](storage.md)에 있습니다.
 
-## 이미지 저장해 두고 재사용하기
+## 이미지 저장과 재사용
 
 잡마다 이미지를 새로 받으면 시작이 느립니다. 한 번 `.sqsh` 파일로 만들어 공유 스토리지에
-두고 재사용하세요.
+두고 다시 쓰세요.
 
 ### 방법 1: Enroot CLI로 import
 
-로그인 노드에서 받고, 잠깐 열어 확인할 수 있습니다.
+로그인 노드에서 받아 잠깐 열어 볼 수 있습니다.
 
 ```bash
 # 1) 이미지 import -> .sqsh 파일 생성
@@ -121,7 +121,7 @@ enroot create --name myctr pytorch.sqsh
 enroot start myctr python -c "import torch; print(torch.__version__)"
 ```
 
-이후에는 Pyxis에서 그 파일을 바로 씁니다.
+그다음부터는 Pyxis에서 그 파일을 바로 씁니다.
 
 ```bash
 srun --gres=gpu:<GPU 타입>:1 --container-image=$HOME/images/pytorch.sqsh python train.py
@@ -129,19 +129,19 @@ srun --gres=gpu:<GPU 타입>:1 --container-image=$HOME/images/pytorch.sqsh pytho
 
 ### 방법 2: 패키지를 설치한 뒤 `--container-save`
 
-베이스 이미지에 패키지를 더 깐 상태를 저장할 때 씁니다. 패키지 설치에는 GPU가 필요 없으니 CPU 전용 잡으로 합니다.
+베이스 이미지에 패키지를 더 설치한 상태를 저장할 때 씁니다. 패키지 설치에는 GPU가 필요 없으니 CPU 전용 잡으로 하세요.
 
 ```bash
 srun --cpus-per-task=4 --time=01:00:00 \
      --container-image=nvcr.io#nvidia/pytorch:<태그> \
      --container-save=$HOME/images/my-pytorch.sqsh \
      --pty bash
-# 셸 안에서 pip install 등을 마치고 exit 하면 파일로 저장됩니다
+# 셸 안에서 pip install 등을 마치고 exit하면 파일로 저장됩니다
 ```
 
 ### 방법 3: Podman으로 이미지 빌드 { #podman-build }
 
-Dockerfile로 이미지를 직접 만들 때 씁니다. CPU 전용 잡 안에서 빌드하고 `.sqsh` 파일로 바꿉니다.
+Dockerfile로 이미지를 직접 만들 때 씁니다. CPU 전용 잡에서 빌드하고 `.sqsh` 파일로 바꿉니다.
 
 ```bash
 srun --cpus-per-task=8 --time=01:00:00 --pty bash -i
@@ -157,16 +157,16 @@ exit
 ### 노드 로컬 캐시
 
 Enroot는 이미지를 풀어 놓는 런타임, 캐시, 데이터 경로를 공유 스토리지(NFS)가 아니라 **각 노드의 로컬 디스크**에
-사람마다 따로 둡니다. 이미지를 풀 때는 작은 파일을 많이 읽고 쓰므로, 공유 스토리지에 두면 모두가 느려지기 때문입니다.
+사람마다 따로 둡니다. 이미지를 풀 때 작은 파일을 많이 읽고 써서, 공유 스토리지에 두면 모두가 느려집니다.
 
 - 노드 로컬 데이터는 노드마다 따로 있고 잡이 끝나면 지워질 수 있습니다. 보관용으로 쓰지 마세요.
-- 보관하고 싶은 이미지는 **`.sqsh` 파일로 만들어 `/home`이나 `/scratch`에** 두세요.
-- 같은 이미지를 여러 잡에서 쓴다면 `--container-image=<.sqsh 경로>` 가 가장 효율적입니다.
+- 보관할 이미지는 **`.sqsh` 파일로 만들어 `/home`이나 `/scratch`에** 두세요.
+- 같은 이미지를 여러 잡에서 쓴다면 `--container-image=<.sqsh 경로>`가 가장 효율적입니다.
 
 ## Apptainer { #apptainer }
 
 Apptainer는 root 권한 없이 사용자 네임스페이스로 동작합니다. 이미지를 **SIF 파일로 한 번 받아 두고**, 잡에서는
-그 파일을 실행하세요. 여러 태스크가 같은 이미지를 동시에 받으면 캐시에서 서로 부딪힙니다.
+그 파일을 실행하세요. 여러 태스크가 같은 이미지를 동시에 받으면 캐시에서 서로 충돌합니다.
 
 ```bash
 # 1) 이미지를 SIF 파일로 받기 (태그와 다이제스트 중 하나만 적습니다)
@@ -176,11 +176,11 @@ apptainer pull pytorch.sif docker://nvcr.io/nvidia/pytorch:<태그>
 srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=01:00:00 apptainer exec --nv pytorch.sif python train.py
 ```
 
-- 홈은 컨테이너 안에서도 그대로 보입니다. 다른 경로는 `--bind /scratch` 처럼 붙입니다.
+- 홈은 컨테이너 안에서도 그대로 보입니다. 다른 경로는 `--bind /scratch`처럼 붙입니다.
 - `--fakeroot`와 쓰기 가능한 `--overlay` 디렉터리는 공유 스토리지(`/home`, `/scratch`)에서 동작하지 않습니다.
   잡의 `/tmp`에 두세요.
-- 비공개 레지스트리: `apptainer registry login --username <사용자명> docker://<레지스트리 주소>`
-  (NGC는 사용자명이 글자 그대로 `$oauthtoken`). 비밀번호나 토큰은 명령에 적지 말고 묻는 창에 입력하세요.
+- 비공개 레지스트리는 `apptainer registry login --username <사용자명> docker://<레지스트리 주소>`로
+  로그인합니다(NGC는 사용자명이 글자 그대로 `$oauthtoken`). 비밀번호나 토큰은 명령에 적지 말고 묻는 창에 입력하세요.
 
 ## 비공개 레지스트리 (인증)
 
@@ -190,13 +190,13 @@ NGC의 일부 이미지나 비공개 레지스트리는 로그인이 필요합�
 ```bash
 mkdir -p ~/.config/enroot
 touch ~/.config/enroot/.credentials
-chmod 600 ~/.config/enroot/.credentials     # 본인만 읽을 수 있게
+chmod 600 ~/.config/enroot/.credentials     # 나만 읽을 수 있게
 ```
 
-파일 내용 예시 (자리표시자를 본인 값으로 바꾸세요):
+파일 내용 예시입니다. 자리표시자를 내 값으로 바꾸세요.
 
 ```text
-# NGC: login 은 글자 그대로 $oauthtoken 입니다
+# NGC: login은 글자 그대로 $oauthtoken입니다
 machine nvcr.io login $oauthtoken password <NGC API 키>
 
 # Docker Hub: 비밀번호 대신 액세스 토큰을 권장합니다
@@ -209,9 +209,9 @@ machine <레지스트리 주소> login <사용자명> password <토큰>
 !!! danger "인증 정보 관리"
     - 파일 권한은 반드시 `600`으로 둡니다.
     - API 키와 토큰을 스크립트, 노트북, Git 저장소, Slack에 붙여 넣지 마세요.
-    - 키가 노출되었다면 즉시 해당 레지스트리에서 폐기하고 새로 발급하세요.
+    - 키가 노출되었다면 바로 그 레지스트리에서 폐기하고 새로 발급하세요.
 
-`/home`은 모든 노드가 공유하므로, 이 파일을 로그인 노드에서 한 번만 만들면 컴퓨팅 노드의
+`/home`은 모든 노드가 함께 쓰니, 이 파일을 로그인 노드에서 한 번만 만들면 컴퓨팅 노드의
 잡에서도 그대로 쓰입니다.
 
 ## 자주 막히는 부분
@@ -221,9 +221,9 @@ machine <레지스트리 주소> login <사용자명> password <토큰>
 | 컨테이너 안에서 GPU가 안 보임 | `--gres=gpu:<GPU 타입>:N`으로 GPU를 요청했는지 확인. 할당된 GPU만 보입니다 |
 | 홈이 안 보임 | `--container-mounts=$HOME:$HOME` 또는 `--container-mount-home` 추가 |
 | 스크래치 데이터가 안 보임 | `--container-mounts=/scratch:/scratch` 추가 |
-| 이미지 받기가 느림 | 한 번 `.sqsh`로 저장한 뒤 재사용 |
-| 내 명령 대신 다른 것이 실행됨 | 이미지 ENTRYPOINT 때문일 수 있습니다. `--no-container-entrypoint` 추가 |
-| 인증 오류(401, unauthorized) | `~/.credentials` 가 아니라 `~/.config/enroot/.credentials` 인지, `machine` 주소와 권한(`600`)이 맞는지 확인 |
+| 이미지 받기가 느림 | 한 번 `.sqsh`로 저장한 뒤 다시 사용 |
+| 내 명령 대신 다른 것이 실행됨 | 이미지의 ENTRYPOINT 때문일 수 있음. `--no-container-entrypoint` 추가 |
+| 인증 오류(401, unauthorized) | `~/.credentials`가 아니라 `~/.config/enroot/.credentials`인지, `machine` 주소와 권한(`600`)이 맞는지 확인 |
 | 권한 오류(`Permission denied`)가 계속됨 | [문제 해결](troubleshooting.md)을 보고, 그래도 안 되면 [관리자 문의](../help.md) |
 
 ## 더 읽기
