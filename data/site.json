@@ -321,7 +321,7 @@
             "--interval",
             "--iterate"
           ],
-          "help": "redraw every SEC seconds (at least 2); while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer",
+          "help": "redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer",
           "metavar": "SEC"
         },
         {
@@ -919,6 +919,12 @@
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 500,
     "ports_closed": true,
+    "quota_exception": {
+      "days": 60,
+      "factor": 1.5,
+      "people": 5,
+      "per_team": 1
+    },
     "shared_grace_days": 3,
     "shared_stale_days": 60,
     "stale_days": 60,
@@ -931,18 +937,21 @@
     "/": {
       "block_hard_bytes": 53687091200,
       "block_warn_bytes": 48318382080,
+      "exception_bytes": 80530636800,
       "inode_hard": 250000,
       "inode_warn": 225000
     },
     "/home": {
       "block_hard_bytes": 10995116277760,
       "block_warn_bytes": 9895604649984,
+      "exception_bytes": 16492674416640,
       "inode_hard": 50000000,
       "inode_warn": 45000000
     },
     "/scratch": {
       "block_hard_bytes": 5497558138880,
       "block_warn_bytes": 4947802324992,
+      "exception_bytes": 8246337208320,
       "inode_hard": 25000000,
       "inode_warn": 22500000
     }
@@ -1045,7 +1054,7 @@
       "action": "notice, refuse",
       "active": true,
       "anchor": "policy/rules/#ssh-rate",
-      "check": "usage login-node",
+      "check": "usage",
       "id": "ssh-rate",
       "title": "SSH 접속 빈도",
       "title_en": "SSH session rate",
@@ -1280,6 +1289,7 @@
         "uid": "storage-person"
       }
     ],
+    "folders_weighed": true,
     "job_notices": true,
     "notify": "slack",
     "shared_space": true,

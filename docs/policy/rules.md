@@ -95,7 +95,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 <!-- BEGIN GENERATED: rule:ssh-rate -->
 한 사람이 새 SSH 접속을 **10분에 100번** 넘게 열면 **10분 동안 새 접속이 차단**됩니다. 차단된 동안 계속 시도하면 차단 시간이 최대 60분까지 늘어납니다. 이미 열어 둔 접속은 끊기지 않습니다.
 <!-- END GENERATED: rule:ssh-rate -->
-내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage login-node`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
+내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
 
 ### 외부 새 접속 빈도 { #outbound-connections }
 

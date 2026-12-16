@@ -86,7 +86,7 @@
 | `-P`, `--partitions` | pool totals only |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |
-| `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw every SEC seconds (at least 2); while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
+| `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
 | `--json` | the model as JSON, for scripts (ignores $SQ_OPTIONS) |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
