@@ -6,12 +6,12 @@
 
 | # | 규칙 | 예시 |
 |---|---|---|
-| 1 | **본인 소속 팀 QoS**로 실행 | `--qos=<팀 QoS>` (`qos` 로 확인) |
+| 1 | **본인 소속 팀 QoS**로 실행 | `--qos=<팀 QoS>` (`qos`로 확인) |
 | 2 | 다 쓰면 **즉시 반납** | 셸에서 `exit`, 또는 `scancel <JOBID>` |
 
 <!-- BEGIN GENERATED: rule:sessions -->`srun`, `salloc`으로 여는 GPU 세션은 기본 QoS로 시작할 수 없습니다. 팀 QoS(`--qos=<팀 QoS>`)로 시작합니다.<!-- END GENERATED: rule:sessions -->
 
 ```bash
-# GPU를 점유하는 인터랙티브 셸 (팀 QoS는 본인 것으로. `qos` 로 확인)
+# GPU를 점유하는 인터랙티브 셸 (팀 QoS는 본인 것으로. `qos`로 확인)
 srun --qos=<팀 QoS> --time=04:00:00 --gres=gpu:<GPU 타입>:1 --pty bash -i
 ```
