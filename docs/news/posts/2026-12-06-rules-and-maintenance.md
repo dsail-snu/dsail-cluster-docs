@@ -30,6 +30,8 @@ pin_until: 2027-02-04
 - **2026-12-14(월)부터**
   - <!-- BEGIN GENERATED: rule:process-outside-job:title -->컴퓨팅 노드의 Slurm 잡 밖 프로세스<!-- END GENERATED: rule:process-outside-job:title -->: <!-- BEGIN GENERATED: rule:process-outside-job:forbids -->금지<!-- END GENERATED: rule:process-outside-job:forbids -->. 발견하면 바로 자동 종료하고 본인에게 DM으로 알림
     - 실행 중인 내 잡의 노드에서 작업할 때: `srun --jobid=<JOBID> --overlap --pty bash -i`로 그 잡 안에 셸을 엶
+- **2026-12-17(목)부터**
+  - <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->: 할당받은 GPU 중 한 장이라도 <!-- BEGIN GENERATED: rule:gpu-idle:cancel -->2시간<!-- END GENERATED: rule:gpu-idle:cancel --> 동안 쓰지 않으면 자동 취소, 본인에게 DM 알림
 
 <!-- more -->
 
