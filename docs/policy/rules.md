@@ -44,7 +44,7 @@
 
 --8<-- "gpu-idle.md"
 
-<!-- BEGIN GENERATED: rule:gpu-idle:criterion -->GPU 사용률이 **5% 이하**이면 쓰지 않는 것으로 봅니다.<!-- END GENERATED: rule:gpu-idle:criterion --> 내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 봅니다.
+내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 확인합니다.
 
 !!! note "인터랙티브 잡은 선점되면 취소됩니다"
     `srun --pty`, `salloc` 잡은 선점되면 취소되고 다시 실행되지 않습니다. 잃으면 곤란한 작업은 배치 잡으로 돌리세요.
@@ -143,13 +143,13 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 - 접속해서 쓰고 있는 tmux, screen 세션과 그 안의 모든 프로세스
 - 잡을 기다리는 `srun`, `salloc`
 - 로그인 중인 사용자의 에디터 서버
-- CPU를 쓰는 프로세스(하위 프로세스까지 합쳐 코어 하나의 1% 이상)
+- 실행 중인 작업
 
 | 정리 대상 | 기준 | 조치 |
 |---|---|---|
-| tmux, screen, 에디터 서버에 속하지 않은 프로세스 | 로그인 세션도 CPU 사용도 없이 **24시간** 경과 | 자동 종료 |
-| 에디터나 노트북 서버(VS Code, Cursor, JetBrains, Jupyter 등)와 그 하위 프로세스 | 로그인 세션도 CPU 사용도 없이 **12시간** 경과 | 자동 종료 |
-| tmux, screen 세션 | 접속(attach)도 CPU 사용도 없이 **30일** 경과 | 자동 종료 |
+| tmux, screen, 에디터 서버에 속하지 않은 프로세스 | 사용 없이 **24시간** 경과 | 자동 종료 |
+| 에디터나 노트북 서버(VS Code, Cursor, JetBrains, Jupyter 등)와 그 하위 프로세스 | 사용 없이 **12시간** 경과 | 자동 종료 |
+| tmux, screen 세션 | 사용 없이 **30일** 경과 | 자동 종료 |
 | Ctrl-Z로 멈춘 프로세스(tmux, screen, 에디터 서버 제외) | 멈춘 뒤 **3일** 경과 | 자동 종료 |
 | 부모 프로세스가 회수하지 않은 좀비 프로세스 | **1시간** 초과 | 부모 프로세스에 SIGCHLD 신호 전송 |
 | 로그인 기간이 끝난 계정의 모든 프로세스 | - | 자동 종료 |
@@ -175,7 +175,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 
 ## `/scratch` 정리 { #scratch }
 
-`/scratch`에서 <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 그사이 읽거나 쓴 파일은 그대로 둡니다.<!-- END GENERATED: rule:scratch-purge -->
+`/scratch`에서 <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 필요한 파일은 그 전에 다른 공간으로 옮기세요.<!-- END GENERATED: rule:scratch-purge -->
 정리될 내 파일과 날짜는 <!-- BEGIN GENERATED: rule:scratch-purge:check -->`usage storage`<!-- END GENERATED: rule:scratch-purge:check -->로 봅니다. -> [스토리지: `/scratch`](../guide/storage.md#scratch-빠른-작업-공간)
 
 ## 공유 스토리지 I/O 과다 점유 { #io }
