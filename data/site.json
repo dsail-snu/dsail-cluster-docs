@@ -207,7 +207,7 @@
           "metavar": "NAMES"
         },
         {
-          "default": "mine",
+          "default": "all",
           "flags": [
             "--queue"
           ],
@@ -292,11 +292,19 @@
           "metavar": ""
         },
         {
+          "default": "grouped",
+          "flags": [
+            "--view"
+          ],
+          "help": "the resource table: grouped (pools, their nodes), partitions, nodes or gpus",
+          "metavar": "WHICH"
+        },
+        {
           "flags": [
             "-P",
             "--partitions"
           ],
-          "help": "pool totals only",
+          "help": "pool totals only (--view partitions)",
           "metavar": ""
         },
         {
@@ -305,7 +313,15 @@
             "--nodes",
             "--show-nodes"
           ],
-          "help": "a flat node list, as in sinfo -N",
+          "help": "a flat node list, as in sinfo -N (--view nodes)",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "-G",
+            "--gpus"
+          ],
+          "help": "each GPU of each node: its type, who holds it and for how long, and from the monitoring stack what it does now and who uses it outside Slurm (--view gpus)",
           "metavar": ""
         },
         {
@@ -736,7 +752,7 @@
             }
           ],
           "summary": "whether a new job of yours would be refused: the queued-job cap and the submit holds, with why",
-          "summary_ko": "새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류",
+          "summary_ko": "실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유",
           "usage": "usage submit [OPTIONS]"
         },
         {
@@ -802,13 +818,87 @@
               "metavar": ""
             }
           ],
-          "summary": "your CPU, memory and tasks on this login node against the per-person limits",
-          "summary_ko": "이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도",
+          "summary": "your CPU, memory, tasks and /tmp on this login node against the per-person limits",
+          "summary_ko": "이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도",
           "usage": "usage login-node [OPTIONS]"
+        },
+        {
+          "name": "actions",
+          "options": [
+            {
+              "flags": [
+                "-u",
+                "--user"
+              ],
+              "help": "someone else's instead of yours",
+              "metavar": "NAME"
+            },
+            {
+              "flags": [
+                "--brief"
+              ],
+              "help": "the rules that acted alone, nothing when none did or Prometheus is slow: the lines a login prints",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--json"
+              ],
+              "help": "one object, schema 1 (below), with window_days and actions: rule, title, count, last, check",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--theme"
+              ],
+              "help": "catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command",
+              "metavar": "FLAVOUR"
+            },
+            {
+              "flags": [
+                "--themes"
+              ],
+              "help": "list the flavours with a swatch",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--color",
+                "--colour"
+              ],
+              "help": "always, never or auto (default; $NO_COLOR is honoured)",
+              "metavar": "WHEN"
+            },
+            {
+              "flags": [
+                "--no-color",
+                "--no-colour"
+              ],
+              "help": "the same as --color never",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--ascii"
+              ],
+              "help": "ASCII glyphs for terminals without UTF-8",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--wide"
+              ],
+              "help": "every column at full width, whatever the terminal fits",
+              "metavar": ""
+            }
+          ],
+          "summary": "what the cluster's rules did to you lately: each rule, how many times, when last",
+          "summary_ko": "최근 규칙이 내게 한 자동 조치",
+          "usage": "usage actions [OPTIONS]"
         }
       ],
       "summary": "where you stand against every rule that warns, limits or cancels",
-      "summary_ko": "규칙별 내 현황 (경고, 한도, 취소)",
+      "summary_ko": "모든 규칙과 한도별 내 현황",
       "usage": "usage [gpu|storage|io|submit|login-node] [OPTIONS]"
     }
   },
@@ -897,6 +987,7 @@
   },
   "policy": {
     "accounting_known": true,
+    "actions_days": 7,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
@@ -958,11 +1049,13 @@
   },
   "report_titles": {
     "disk": "스토리지 사용 현황",
+    "monthly": "월간 GPU 사용 현황",
     "usage": "GPU 사용 현황",
     "weekly": "주간 GPU 사용 현황"
   },
   "reports": {
     "disk": "*-*-* 09:00:00",
+    "monthly": "*-*-01 09:00:00",
     "usage": "hourly",
     "weekly": "Mon *-*-* 09:00:00"
   },
@@ -1004,6 +1097,7 @@
       "title_en": "/scratch purge",
       "values": {
         "scratch_space_grace_days": 3,
+        "scratch_space_projects_kept": true,
         "scratch_space_purge_above_fill": 0.8,
         "scratch_space_purge_down_to_fill": 0.7,
         "scratch_space_stale_days": 60
@@ -1060,10 +1154,12 @@
       "title_en": "SSH session rate",
       "values": {
         "cluster_user_warn_fraction": 0.9,
-        "ssh_rate_block_max_minutes": 60,
+        "ssh_rate_block_factor": 2,
+        "ssh_rate_block_max_minutes": 1440,
         "ssh_rate_block_minutes": 10,
         "ssh_rate_mode": "refuse",
         "ssh_rate_refuse_sessions": 100,
+        "ssh_rate_repeat_hours": 24,
         "ssh_rate_warn_sessions": 90,
         "ssh_rate_window_minutes": 10
       }
@@ -1082,6 +1178,19 @@
       "title_en": "Containers outside Slurm jobs on compute nodes",
       "values": {
         "cluster_remove_containers": "enforce"
+      }
+    },
+    {
+      "action": "purge",
+      "active": true,
+      "anchor": "policy/rules/#container-cache",
+      "check": "usage",
+      "id": "container-cache",
+      "title": "컨테이너 이미지 정리",
+      "title_en": "Container image cleanup",
+      "values": {
+        "container_storage_gc_max_used_percent": 80,
+        "container_storage_gc_unused_days": 7
       }
     },
     {
@@ -1220,6 +1329,16 @@
       }
     },
     {
+      "action": "limit",
+      "active": true,
+      "anchor": "policy/rules/#running",
+      "check": "usage submit",
+      "id": "running-limits",
+      "title": "실행 자원 한도",
+      "title_en": "Running job limits",
+      "values": {}
+    },
+    {
       "action": "refuse",
       "active": true,
       "anchor": "policy/rules/#submit",
@@ -1326,7 +1445,7 @@
       "scope": [],
       "title_not": [],
       "use": "GPU 유휴 잡",
-      "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (every GPU the job was allocated sat idle the whole time)."
+      "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (a GPU the job was allocated sat idle the whole time)."
     },
     {
       "not": [
@@ -1338,7 +1457,7 @@
       "scope": [],
       "title_not": [],
       "use": "GPU 유휴 시간",
-      "why": "The minutes a job's GPUs sat at or under the idle threshold (the weekly summary), in the noun the owner named for idle (GPU 유휴, 2026-11-27); the verb forms (쉰, 쉼, 쉬는 중) read as rest. A GPU 유휴 잡 is the other measure, a job whose GPUs all sat idle for the rule's hours."
+      "why": "The minutes a job's GPUs sat at or under the idle threshold (the weekly summary), in the noun the owner named for idle (GPU 유휴, 2026-11-27); the verb forms (쉰, 쉼, 쉬는 중) read as rest. A GPU 유휴 잡 is the other measure, a job with a GPU that sat idle for the rule's hours."
     },
     {
       "not": [
@@ -1795,6 +1914,15 @@
       "why": "The scratch purge, named by the path people type; the place is /scratch in titles and sentences alike."
     },
     {
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "컨테이너 (?:캐시|저장소) 정리"
+      ],
+      "use": "컨테이너 이미지 정리",
+      "why": "The cleanup of the container images each node keeps (Enroot, Podman), what people pulled, named by what they see go (2026-12-17)."
+    },
+    {
       "not": [
         "공유 스토리지 부하"
       ],
@@ -1940,6 +2068,15 @@
       "not": [],
       "scope": [],
       "title_not": [
+        "동시 실행 한도"
+      ],
+      "use": "실행 자원 한도",
+      "why": "What a person's running jobs may hold at once (CPUs, GPUs, jobs), as a 한도."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
         "구성원 기간",
         "소속 기간"
       ],
@@ -1966,6 +2103,27 @@
       ],
       "use": "주간 GPU 사용 현황",
       "why": "The weekly summary's card, one fixed name in Slack and the docs; its period goes in the header's date."
+    },
+    {
+      "code": "MONTH_TITLE",
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "^(?::\\w+:\\s+)?월간 GPU 사용(?! 현황)",
+        "지난달 GPU 사용"
+      ],
+      "use": "월간 GPU 사용 현황",
+      "why": "The monthly summary's card (the last calendar month, its month in the header's date), named as the weekly one."
+    },
+    {
+      "code": "KINDS_TITLE",
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "GPU (?:타입|유형|모델)별"
+      ],
+      "use": "GPU 종류별 QoS별 사용량",
+      "why": "The GPU status messages' table of GPU-hours by the GPU's type and the job's QoS."
     },
     {
       "code": "TITLE",

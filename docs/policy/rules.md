@@ -19,6 +19,14 @@
 
 --8<-- "job-rules.md"
 
+### <!-- BEGIN GENERATED: rule:running-limits:title -->실행 자원 한도<!-- END GENERATED: rule:running-limits:title --> { #running }
+
+<!-- BEGIN GENERATED: rule:running-limits -->
+한 사람이 동시에 실행하는 잡 수와 자원에는 QoS마다 한도가 있습니다. 한도는 `qos`로 확인하세요. 한도에 도달하면 다음 잡은 실행 중인 잡이 끝날 때까지 **대기**합니다.
+<!-- END GENERATED: rule:running-limits -->
+
+QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 쓰고 있는 자원은 <!-- BEGIN GENERATED: rule:running-limits:check -->`usage submit`<!-- END GENERATED: rule:running-limits:check -->으로 확인합니다.
+
 ### 제출 잡 한도 { #submit }
 
 <!-- BEGIN GENERATED: rule:queued-jobs -->
@@ -93,7 +101,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 명령 하나마다 SSH 접속을 새로 열면 로그인 노드의 모든 사용자가 느려집니다. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(`ControlMaster`). -> [접속하기](../start/connect.md)
 
 <!-- BEGIN GENERATED: rule:ssh-rate -->
-한 사람이 새 SSH 접속을 **10분에 100번** 넘게 열면 **10분 동안 새 접속이 차단**됩니다. 차단된 동안 계속 시도하면 차단 시간이 최대 60분까지 늘어납니다. 이미 열어 둔 접속은 끊기지 않습니다.
+한 사람이 새 SSH 접속을 **10분에 100번** 넘게 열면 **10분 동안 새 접속이 차단**됩니다. 24시간 안에 다시 차단되면 차단 시간이 2배씩 늘어나 최대 24시간까지 길어집니다. 차단된 동안 계속 시도해도 늘어납니다. 이미 열어 둔 접속은 끊기지 않습니다.
 <!-- END GENERATED: rule:ssh-rate -->
 내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
 
@@ -175,7 +183,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 
 ## `/scratch` 정리 { #scratch }
 
-`/scratch`에서 <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 필요한 파일은 그 전에 다른 공간으로 옮기세요.<!-- END GENERATED: rule:scratch-purge -->
+`/scratch`에서 <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 필요한 파일은 그 전에 다른 공간으로 옮기세요. 공동작업 폴더 안의 파일은 정리하지 않습니다.<!-- END GENERATED: rule:scratch-purge -->
 정리될 내 파일과 날짜는 <!-- BEGIN GENERATED: rule:scratch-purge:check -->`usage storage`<!-- END GENERATED: rule:scratch-purge:check -->로 봅니다. -> [스토리지: `/scratch`](../guide/storage.md#scratch-빠른-작업-공간)
 
 ## 공유 스토리지 I/O 과다 점유 { #io }
@@ -209,6 +217,16 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 ### 로그인 노드의 컨테이너 { #containers-login }
 
 로그인 노드에서는 Enroot로 이미지를 받고 시험할 수 있습니다. 이미지 빌드는 CPU 잡에서 Podman으로 하세요. -> [컨테이너: Podman으로 이미지 빌드](../guide/containers.md#podman-build)
+
+### <!-- BEGIN GENERATED: rule:container-cache:title -->컨테이너 이미지 정리<!-- END GENERATED: rule:container-cache:title --> { #container-cache }
+
+자주 쓰는 이미지는 `.sqsh`나 `.sif` 파일로 `/home`에 저장해 두세요.
+
+<!-- BEGIN GENERATED: rule:container-cache -->
+각 노드에 받아 둔 컨테이너 이미지(Enroot, Podman)는 **7일** 동안 쓰지 않으면 자동으로 삭제합니다. 디스크 사용률이 **80%**를 넘으면 오래 쓰지 않은 것부터 삭제합니다. 사용 중인 이미지는 삭제하지 않습니다.
+<!-- END GENERATED: rule:container-cache -->
+
+삭제된 이미지는 다시 내려받을 수 있습니다. -> [컨테이너 가이드](../guide/containers.md)
 
 ## 대시보드
 

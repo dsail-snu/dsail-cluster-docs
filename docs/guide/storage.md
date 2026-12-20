@@ -135,7 +135,7 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 - 사람마다 `/scratch/<아이디>`가 있습니다. 높은 대역폭이 필요한 실험 데이터를 두는 **빠른 NVMe** 공간입니다.
   작업 중인 파일은 `/scratch`, 오래 둘 파일은 `/home`에 두세요. `/scratch` 바로 아래에는 새 폴더를 만들 수 없으니
   `/scratch/<아이디>` 안을 이용해 주세요.
-- <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 필요한 파일은 그 전에 다른 공간으로 옮기세요.<!-- END GENERATED: rule:scratch-purge -->
+- <!-- BEGIN GENERATED: rule:scratch-purge -->사용률이 **80%**를 초과하면 **60일 동안 아무도 읽거나 쓰지 않은 파일**을 오래 쓰지 않은 것부터 DM으로 알려 드리고 **3일 뒤**에 정리합니다. 필요한 파일은 그 전에 다른 공간으로 옮기세요. 공동작업 폴더 안의 파일은 정리하지 않습니다.<!-- END GENERATED: rule:scratch-purge -->
 - 정리는 폴더 단위로 판단합니다. 안의 것이 모두 쓰이지 않은 폴더는 통째로 정리 대상이 되고, 하나라도 쓰이는 폴더는 지우지 않습니다.
   Git 저장소(`.git`), Python 환경(`pyvenv.cfg`, `conda-meta`), 색인이 있는 데이터셋처럼 표시 파일이 있는 폴더는 일부라도 쓰이는 동안 그 안의 어떤 것도 지우지 않습니다.
 - 지워질 파일과 날짜는 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 언제든 확인할 수 있습니다. 같은 목록을

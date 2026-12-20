@@ -28,12 +28,13 @@
 |---|---|
 | `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
-| `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
+| `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
 | `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
-| `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
-| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
+| `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
+| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
+| `usage actions` | 최근 규칙이 내게 한 자동 조치 |
 <!-- END GENERATED: commands:table -->
 
 옵션은 각 명령의 `--help`가 늘 최신입니다.
@@ -72,7 +73,7 @@
 | `-A`, `--account` `ACCOUNTS` | only these accounts |
 | `-q`, `--qos` `QOS` | only these QoS |
 | `-n`, `--name` `NAMES` | only these job names |
-| `--queue` `WHICH` | the job list: mine (a job filter shows what it selects), all, or none (기본: `mine`) |
+| `--queue` `WHICH` | the job list: mine (a job filter shows what it selects), all, or none (기본: `all`) |
 | `-a`, `--all` | everything: everyone's jobs (--queue all), USERS and every pool's nodes |
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 켬) |
@@ -83,8 +84,10 @@
 | `--group` | pending jobs above running ones (--no-group: job ID order) |
 | `--split` | break each pool into the partitions it is split across |
 | `--cpu-nodes` | the nodes of pools without GPUs, not only their totals (기본: 켬) |
-| `-P`, `--partitions` | pool totals only |
-| `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N |
+| `--view` `WHICH` | the resource table: grouped (pools, their nodes), partitions, nodes or gpus (기본: `grouped`) |
+| `-P`, `--partitions` | pool totals only (--view partitions) |
+| `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N (--view nodes) |
+| `-G`, `--gpus` | each GPU of each node: its type, who holds it and for how long, and from the monitoring stack what it does now and who uses it outside Slurm (--view gpus) |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |
 | `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
 | `--json` | the model as JSON, for scripts (ignores $SQ_OPTIONS) |
@@ -170,6 +173,20 @@
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
 | `--json` | one object, schema 1 (below) |
+| `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
+| `--themes` | list the flavours with a swatch |
+| `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |
+| `--no-color`, `--no-colour` | the same as --color never |
+| `--ascii` | ASCII glyphs for terminals without UTF-8 |
+| `--wide` | every column at full width, whatever the terminal fits |
+
+#### `usage actions`의 옵션
+
+| 옵션 | 설명 |
+|---|---|
+| `-u`, `--user` `NAME` | someone else's instead of yours |
+| `--brief` | the rules that acted alone, nothing when none did or Prometheus is slow: the lines a login prints |
+| `--json` | one object, schema 1 (below), with window_days and actions: rule, title, count, last, check |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
 | `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |
