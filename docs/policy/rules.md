@@ -42,6 +42,12 @@ QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 �
     `qos`를 실행하세요. 쓸 수 있는 QoS, 선점 관계(무엇을 선점하고 무엇에 선점당하는지), 팀 몫 사용량이 한 번에 나옵니다.
     배경 설명은 [Slurm 레퍼런스: QoS](../reference/slurm.md#qos)를 보세요.
 
+### <!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title --> { #unrunnable-job }
+
+<!-- BEGIN GENERATED: rule:unrunnable-job -->
+Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. 이런 잡은 **1시간** 뒤 자동으로 취소하며, 따로 알리지 않습니다. 요청을 바꿔 다시 제출하세요.
+<!-- END GENERATED: rule:unrunnable-job -->
+
 ## 디버깅
 
 디버깅하다 보면 **GPU를 점유**해야 할 때가 있습니다.

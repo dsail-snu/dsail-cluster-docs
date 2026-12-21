@@ -219,7 +219,7 @@
             "-a",
             "--all"
           ],
-          "help": "everything: everyone's jobs (--queue all), USERS and every pool's nodes",
+          "help": "everything: everyone's jobs (--queue all), USERS, every pool's nodes, and after this cluster each other one its accounting database serves",
           "metavar": ""
         },
         {
@@ -1329,6 +1329,22 @@
       }
     },
     {
+      "action": "cancel",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 3600,
+      "alert": "JobUnrunnable",
+      "anchor": "policy/rules/#unrunnable-job",
+      "check": "usage",
+      "id": "unrunnable-job",
+      "title": "실행 불가 잡",
+      "title_en": "Jobs that can never run",
+      "values": {
+        "cluster_cancel_unrunnable_jobs": "enforce"
+      }
+    },
+    {
       "action": "limit",
       "active": true,
       "anchor": "policy/rules/#running",
@@ -1446,6 +1462,19 @@
       "title_not": [],
       "use": "GPU 유휴 잡",
       "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (a GPU the job was allocated sat idle the whole time)."
+    },
+    {
+      "code": "UNRUNNABLE_JOB",
+      "id": "unrunnable_job",
+      "not": [
+        "실행(?:이)? ?불가능한 잡",
+        "실행(?:할|될) 수 없는 잡",
+        "돌 수 없는 잡"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행 불가 잡",
+      "why": "A job Slurm judged no node can ever run as asked (BadConstraints at priority 0), in the word sq gives its reason (실행 불가); the rule cancels it without a DM."
     },
     {
       "not": [
