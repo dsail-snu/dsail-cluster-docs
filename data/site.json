@@ -1049,10 +1049,10 @@
     }
   },
   "report_titles": {
-    "disk": "스토리지 사용 현황",
-    "monthly": "월간 GPU 사용 현황",
-    "usage": "GPU 사용 현황",
-    "weekly": "주간 GPU 사용 현황"
+    "disk": "Storage usage",
+    "monthly": "Monthly GPU usage",
+    "usage": "GPU usage",
+    "weekly": "Weekly GPU usage"
   },
   "reports": {
     "disk": "*-*-* 09:00:00",
@@ -1515,12 +1515,12 @@
     },
     {
       "not": [
-        "(?i:\\bidle[- ](?:GPU )?(?:jobs?|rule)\\b)"
+        "(?i:\\bidle[- ](?:jobs?|rule)\\b)"
       ],
       "scope": [],
       "title_not": [],
-      "use": "a job leaving its GPUs idle",
-      "why": "The English for the same job, as plain as the Korean."
+      "use": "a job leaving its GPUs idle (idle GPU job, in a title or a count)",
+      "why": "The English for the same job; \"idle job\" alone reads as one that does nothing at all."
     },
     {
       "not": [
@@ -1736,7 +1736,6 @@
       "why": "A shared folder's owners were 관리자, the cluster administrators' word, so \"관리자가 승인합니다\" meant two people."
     },
     {
-      "code": "DOWN_TITLE",
       "not": [
         "쓸 수 없는 노드",
         "사용 불가(?:능한)? 노드",
@@ -2139,7 +2138,6 @@
       "why": "What acts on a person is the end date of their account, not a period; 소속 reads as a lab or team, which some clusters' people do not belong to."
     },
     {
-      "code": "DAY_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2149,7 +2147,6 @@
       "why": "The GPU status message, the day's one message and its summary; \"일간\" read as an old message."
     },
     {
-      "code": "WEEK_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2160,7 +2157,6 @@
       "why": "The weekly summary's card, one fixed name in Slack and the docs; its period goes in the header's date."
     },
     {
-      "code": "MONTH_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2171,17 +2167,6 @@
       "why": "The monthly summary's card (the last calendar month, its month in the header's date), named as the weekly one."
     },
     {
-      "code": "KINDS_TITLE",
-      "not": [],
-      "scope": [],
-      "title_not": [
-        "GPU (?:타입|유형|모델)별"
-      ],
-      "use": "GPU 종류별 QoS별 사용량",
-      "why": "The GPU status messages' table of GPU-hours by the GPU's type and the job's QoS."
-    },
-    {
-      "code": "TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2191,7 +2176,6 @@
       "why": "The daily storage status message. 스토리지 사용량 is the amount a person or a place uses, the message is the status of them all."
     },
     {
-      "code": "PAST_TITLE",
       "not": [
         "경고 수준을 넘은 사용량",
         "경고 수준을 넘은 (?:사람|사용자)",
@@ -2203,7 +2187,6 @@
       "why": "A part of the disk card, naming the people it lists (one title rule \"[qualifier] [subject]\", cluster_tools.cards.TITLES)."
     },
     {
-      "code": "PROJECTS_TITLE",
       "not": [
         "경고 수준을 넘은 프로젝트"
       ],
@@ -2222,7 +2205,6 @@
       "why": "A filesystem near full, as a title (on \"가득 차 가는 공간\"); the disk card's part of it was retired 2026-12-01."
     },
     {
-      "code": "CLEANUP_TITLE",
       "not": [
         "정리하면 좋을 폴더"
       ],
@@ -2232,7 +2214,6 @@
       "why": "The folders unused past the stale period, largest and oldest first."
     },
     {
-      "code": "OTHERS_TITLE",
       "not": [
         "명부에 없는 계정",
         "명부 외 계정"
