@@ -171,6 +171,19 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 종료한 뒤 본인에게 DM으로 알립니다. 내 프로세스 중 정리 대상이 있는지는 `usage`로 확인하세요.
 <!-- END GENERATED: rule:login-leftovers -->
 
+### <!-- BEGIN GENERATED: rule:login-load:title -->로그인 노드 과부하 프로그램<!-- END GENERATED: rule:login-load:title --> { #login-load }
+
+<!-- BEGIN GENERATED: rule:login-load -->
+스케줄러와 파일 서버는 모든 사용자가 함께 씁니다. 로그인 노드에서 이 둘에 큰 부하를 주는 프로그램은 정리합니다.
+
+| 대상 | 기준 | 조치 | 대신 사용할 명령 |
+|---|---|---|---|
+| Slurm 명령(`squeue`, `sinfo`, `sacct` 등)을 계속 실행하는 프로그램 | 1분에 **20번** 이상, **10분** 동안 계속 | 자동 종료 | `sq -i <초>` |
+| 공유 스토리지에서 `du`, `ncdu`, `dust`처럼 폴더 크기를 재는 프로그램 | **1분** 이상 실행 | 자동 종료 | `usage storage` |
+
+종료한 뒤 본인에게 DM으로 알립니다.
+<!-- END GENERATED: rule:login-load -->
+
 ## 스토리지 한도 { #disk }
 
 <!-- BEGIN GENERATED: quota:section -->

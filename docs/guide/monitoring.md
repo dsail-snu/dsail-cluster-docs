@@ -121,7 +121,6 @@ htop                    # CPU, 메모리
 - **Nodes > Node details**: 모든 호스트의 자세한 수치(CPU, 메모리, 디스크, 네트워크). 호스트는 위쪽의 **nodename**에서 선택합니다.
 - **Slurm > Slurm scheduler**: 클러스터 전체의 노드 상태, 사용 중인 CPU와 GPU, 실행 중인 잡과 대기 중인 잡.
 - **Slurm > GPU allocation**: GPU별 현재 사용자와 잡(**Allocations now**), 잡별 GPU 사용률과 메모리, 사용자별, 팀별 할당. 내 잡이 실행 중인 노드와 GPU도 여기서 확인할 수 있습니다.
-- **Storage > Shared filesystems**: 공유 파일시스템(NFS, Storage Scale)의 잡별, 사용자별, 노드별 읽기와 쓰기, 파일 열기, 조회, 생성 횟수와 소요 시간. 파일시스템은 위쪽의 **Filesystem**에서 선택합니다.
 - **Storage > NFS and disks**: 공유 스토리지(NFS)의 노드별 읽기와 쓰기. 노드, 사용자, 잡이 각각 차지한 디스크 시간(**Top jobs by disk time (estimated)**).
 - **Storage > Storage by person**: 사용자 한 명의 파일시스템별 사용량과 파일 수(경고 수준과 한도), 정리 후보 폴더, 잡과 로그인의 I/O 추이. 값은 `usage storage`와 같습니다. 사용자는 위쪽의 **user**에서 선택합니다.
 <!-- END GENERATED: service:dashboards -->
