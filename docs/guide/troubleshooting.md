@@ -122,6 +122,7 @@ GPU 타입 이름을 확인하세요. 쓸 수 있는 이름은 `sinfo -o "%G"`�
 - 실제 사용량은 끝난 잡이면 `sacct -j <JOBID> --format=JobID,MaxRSS,State`,
   실행 중인 잡이면 `sstat -j <JOBID> --format=MaxRSS`로 봅니다.
 - GPU 잡의 메모리는 GPU 수에 따라 자동으로 정해지고, `--mem`을 적으면 제출이 거부됩니다. 그래도 모자라면 관리자에게 문의하세요.
+- CPU 전용 잡의 메모리는 CPU 수에 따라 정해집니다. 모자라면 `--cpus-per-task`를 늘리세요.
   -> [자동 할당](../reference/slurm.md#자동-할당과-라우팅)
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요
@@ -187,7 +188,8 @@ export RAY_TMPDIR=/tmp/ray-$SLURM_JOB_ID      # ray.init(), ray start가 이 아
 ### 파티션, CPU, 메모리를 꼭 지정해야 하나요?
 
 GPU 잡은 **GPU 타입과 개수만** 지정하면 됩니다. 잡은 맞는 파티션으로 자동으로 가고, CPU와 메모리도
-GPU 수에 맞춰 할당됩니다. GPU 잡에 메모리를 적으면 제출이 거부됩니다. CPU 전용 잡은 CPU 수만 필요한 만큼 주세요.
+GPU 수에 맞춰 할당됩니다. CPU 전용 잡은 CPU 수만 필요한 만큼 주세요. 메모리는 CPU 수에 맞춰 할당됩니다.
+어느 잡이든 메모리를 적으면 제출이 거부됩니다.
 -> [자동 할당과 라우팅](../reference/slurm.md#자동-할당과-라우팅)
 
 ### 어떤 GPU 타입을 써야 하나요?

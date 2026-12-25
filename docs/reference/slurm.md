@@ -367,7 +367,7 @@ scontrol show job <JOBID> | grep -i tres
 
 제출한 뒤 `scontrol update`로 바꿀 때도 같은 규칙이 적용됩니다. 파티션과 CPU를 바꾸면 무시되고, 메모리나 태스크 수를 바꾸면 거부됩니다. CPU 잡에 GPU가 필요해지면 잡을 새로 제출하세요.
 
-**CPU 전용 잡**은 이 규칙과 관계없이 CPU와 메모리를 자유롭게 지정합니다. 파티션은 적지 않습니다.
+**CPU 전용 잡**은 CPU 수만 필요한 만큼 지정합니다. 메모리는 CPU 수에 비례해 자동으로 할당되고, `--mem`, `--mem-per-cpu`를 적으면 제출이 거부됩니다. 메모리가 더 필요하면 CPU를 더 요청하세요. 파티션은 적지 않습니다.
 
 ### 자원 격리
 
@@ -406,7 +406,7 @@ sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30,GrpTRES%30
 --gpus-per-node=<GPU 타입>:N     다른 표기
 --cpus-per-task=N                태스크당 CPU (CPU 전용 잡만. GPU 잡은 무시 -> 자동)
 --cpus-per-gpu=N                 GPU당 CPU (GPU 잡은 무시 -> 자동)
---mem=NG                         메모리 (CPU 전용 잡만. GPU 잡은 거부 -> 자동)
+--mem=NG                         메모리 (모든 잡에서 거부 -> 자동)
 --nodes=1                        노드 수
 --ntasks=N / --ntasks-per-node=N 태스크 분배 (GPU 잡은 GPU 수 이하)
 

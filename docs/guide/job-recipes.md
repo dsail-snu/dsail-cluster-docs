@@ -107,7 +107,7 @@ CPU 잡은 각 노드에서 GPU 잡 몫으로 남겨 둔 코어를 뺀 나머지
 ```bash
 #!/bin/bash
 #SBATCH --job-name=preprocess
-#SBATCH --cpus-per-task=8           # 필요한 만큼
+#SBATCH --cpus-per-task=8           # 필요한 만큼. 메모리는 CPU 수에 비례해 자동 할당
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
 # GPU 미요청 -> CPU 잡으로 자동 라우팅
@@ -457,7 +457,7 @@ python train.py
 | `--array=A-B%C` | 배열 잡(동시 C개) | 스윕 |
 | `--dependency=` | 잡 의존성 | 파이프라인 |
 | `--requeue`, `--signal=` | 재시작, 종료 전 신호 | 긴 잡, 선점 대비 |
-| `--mem=`, `--partition=` | 메모리, 파티션 | GPU 잡은 **생략**. 메모리는 거부, 파티션은 무시 ([처리 규칙](../reference/slurm.md#자동-할당과-라우팅)) |
+| `--mem=`, `--partition=` | 메모리, 파티션 | **생략**. 메모리는 모든 잡에서 거부, 파티션은 GPU 잡에서 무시 ([처리 규칙](../reference/slurm.md#자동-할당과-라우팅)) |
 
 전체 옵션과 환경 변수는 [Slurm 레퍼런스](../reference/slurm.md#자주-쓰는-옵션)에 있습니다.
 잡이 시작되지 않거나 실패하면 [문제 해결](troubleshooting.md)을 보세요.
