@@ -45,7 +45,7 @@ QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 �
 ### <!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title --> { #unrunnable-job }
 
 <!-- BEGIN GENERATED: rule:unrunnable-job -->
-Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. 이런 잡은 **1시간** 뒤 자동으로 취소하며, 따로 알리지 않습니다. 요청을 바꿔 다시 제출하세요.
+Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. 이런 잡은 **1시간** 뒤 자동으로 취소합니다. 요청을 바꿔 다시 제출하세요.
 <!-- END GENERATED: rule:unrunnable-job -->
 
 ## 디버깅
@@ -179,7 +179,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 | 대상 | 기준 | 조치 | 대신 사용할 명령 |
 |---|---|---|---|
 | Slurm 명령(`squeue`, `sinfo`, `sacct` 등)을 계속 실행하는 프로그램 | 1분에 **20번** 이상, **10분** 동안 계속 | 자동 종료 | `sq -i <초>` |
-| 공유 스토리지에서 `du`, `ncdu`, `dust`처럼 폴더 크기를 재는 프로그램 | **1분** 이상 실행 | 자동 종료 | `usage storage` |
+| 공유 스토리지에서 `du`, `ncdu`, `dust`처럼 폴더 크기를 재는 프로그램 (cron 같은 예약 작업 제외) | **1분** 이상 실행 | 자동 종료 | `usage storage` |
 
 종료한 뒤 본인에게 DM으로 알립니다.
 <!-- END GENERATED: rule:login-load -->
