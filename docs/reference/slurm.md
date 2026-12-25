@@ -106,6 +106,7 @@
 | 옵션 | 설명 |
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
+| `-a`, `--all` | every rule on a line of its own, those with nothing of yours too |
 | `--json` | one object, schema 1 (below) |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |

@@ -435,6 +435,14 @@
         },
         {
           "flags": [
+            "-a",
+            "--all"
+          ],
+          "help": "every rule on a line of its own, those with nothing of yours too",
+          "metavar": ""
+        },
+        {
+          "flags": [
             "--json"
           ],
           "help": "one object, schema 1 (below)",
@@ -926,7 +934,7 @@
       ],
       "summary": "where you stand against every rule that warns, limits or cancels",
       "summary_ko": "모든 규칙과 한도별 내 현황",
-      "usage": "usage [gpu|storage|io|submit|login-node] [OPTIONS]"
+      "usage": "usage [gpu|storage|io|submit|login-node|actions] [OPTIONS]"
     }
   },
   "commands_retired": {
@@ -1104,7 +1112,7 @@
       "check": "usage gpu",
       "id": "gpu-idle",
       "title": "GPU 유휴 잡",
-      "title_en": "Jobs leaving GPUs idle",
+      "title_en": "Idle GPU jobs",
       "values": {
         "cluster_cancel_idle_gpus": "enforce",
         "slurm_usage_report_idle_hours": 2,
@@ -1147,7 +1155,7 @@
       "check": "usage io",
       "id": "io-heavy",
       "title": "공유 스토리지 I/O 과다 점유",
-      "title_en": "Shared storage I/O hogging",
+      "title_en": "Shared storage I/O",
       "values": {
         "io_cancel_spared_share": 0.06,
         "io_mounts": [
@@ -1212,7 +1220,7 @@
       "check": "usage",
       "id": "container-outside-slurm",
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
-      "title_en": "Containers outside Slurm jobs on compute nodes",
+      "title_en": "Containers outside jobs",
       "values": {
         "cluster_remove_containers": "enforce"
       }
@@ -1273,7 +1281,7 @@
       "check": "usage",
       "id": "gpu-outside-job",
       "title": "Slurm 잡 밖 GPU 프로세스",
-      "title_en": "GPU processes outside Slurm jobs",
+      "title_en": "GPU processes outside jobs",
       "values": {
         "cluster_end_gpu_processes": "enforce"
       }
@@ -1289,7 +1297,7 @@
       "check": "usage",
       "id": "process-outside-job",
       "title": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
-      "title_en": "Processes outside Slurm jobs on compute nodes",
+      "title_en": "Processes outside jobs",
       "values": {
         "cluster_end_processes_outside_jobs": "enforce"
       }
@@ -1305,7 +1313,7 @@
       "check": "usage",
       "id": "login-leftovers",
       "title": "로그인 노드 잔여 프로세스",
-      "title_en": "Leftover processes on login nodes",
+      "title_en": "Leftover processes",
       "values": {
         "login_leftovers_cpu_percent": 1,
         "login_leftovers_former_mode": "enforce",
@@ -1359,7 +1367,7 @@
       "check": "usage",
       "id": "outbound-connections",
       "title": "외부 새 접속 빈도",
-      "title_en": "Outbound connection rate",
+      "title_en": "New outbound connections",
       "values": {
         "egress_policy_connection_burst": 30,
         "egress_policy_connection_rate": "20/minute",
