@@ -125,6 +125,10 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/scratch/<아이�
 | `/scratch` | 5 TiB | 2,500만 개 |
 
 - 파일 수 한도는 용량에 비례합니다(1 TiB당 약 500만 개). 작은 파일이 수천만 개 쌓이면 파일 서버가 느려져 모든 사용자가 불편을 겪습니다. 작은 파일은 묶음 포맷(tar, WebDataset, HDF5, Arrow 등)으로 합쳐 두세요.
+- **`/home` 임시 증량**: 잠시 더 필요하면 Slack에서 `/dsail-cluster increase`로 신청하세요. 사유를 적으면 승인 없이 한도가 5 TiB 늘어납니다.
+    - 동시에 5명까지 쓸 수 있습니다. 자리나 `/home`의 여유가 부족하면 대기했다가 자동으로 시작합니다. 최근 1년 동안 적게 쓴 사람이 먼저입니다.
+    - 30일은 보장되고 최장 90일입니다. 그 사이에 대기자가 있거나 `/home` 사용률이 80% 이상이면 먼저 끝날 수 있습니다. 끝나기 3일 전에 DM으로 알려 드립니다.
+    - 끝나면 원래 한도로 돌아갑니다. 파일은 지우지 않지만, 한도 아래로 줄일 때까지 더 쓸 수 없습니다. 같은 명령으로 먼저 반납할 수 있습니다.
 <!-- END GENERATED: quota:section -->
 
 - 내 사용량은 `du`로 직접 세지 말고 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 확인하세요: <!-- BEGIN GENERATED: command:usage:storage:what -->내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일<!-- END GENERATED: command:usage:storage:what -->.

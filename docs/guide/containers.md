@@ -17,6 +17,20 @@ Apptainer(Singularity) 이미지로 하던 작업은 [Apptainer](#apptainer)로 
     Enroot는 root 권한 없이 사용자 네임스페이스(user namespace)로 동작하고, Pyxis는 Enroot를 Slurm 잡에
     연결합니다.
 
+### Docker 명령을 옮기는 방법 { #docker-명령 }
+
+| Docker에서 | 여기에서 |
+|---|---|
+| `docker run --gpus all <이미지> <명령>` | `srun --gres=gpu:<GPU 타입>:1 --container-image=<이미지> <명령>` |
+| `docker run -it <이미지> bash` | 위 명령에 `--pty bash` ([인터랙티브](#인터랙티브)) |
+| `-v SRC:DST` | `--container-mounts=SRC:DST` |
+| `-w <경로>` | `--container-workdir=<경로>` |
+| `-e NAME=<값>` | `export NAME=<값>`. 이미지에 같은 변수가 있으면 `--container-env=NAME`도 붙입니다 |
+| `docker pull <이미지>` | `enroot import -o <이름>.sqsh docker://<이미지>` |
+| `docker build -t <이름> .` | 잡 안에서 `podman build -t localhost/<이름> .` ([Podman으로 이미지 빌드](#podman-build)) |
+| `docker commit` | `--container-save=<이름>.sqsh` |
+| `docker compose` | 없습니다. 한 잡에서 서비스마다 `srun --overlap --container-image=<이미지> <명령> &`로 함께 실행합니다 |
+
 설치된 버전은 컴퓨팅 노드에서 확인하세요.
 
 ```bash
@@ -83,6 +97,7 @@ Enroot 표기는 `<레지스트리>#<이미지>:<태그>`입니다. 레지스트
 | `--container-save=PATH.sqsh` | 컨테이너 상태를 squashfs 파일로 저장 |
 | `--container-mount-home` / `--no-container-mount-home` | 홈 자동 마운트 켜기, 끄기 |
 | `--container-entrypoint` / `--no-container-entrypoint` | 이미지의 ENTRYPOINT 실행 여부 |
+| `--container-env=NAME[,NAME2]` | 이미지에 같은 환경 변수가 있어도 잡의 값을 씀 |
 | `--container-writable` / `--container-readonly` | 컨테이너 파일시스템 쓰기 가능 여부 |
 
 !!! note "기본 동작은 클러스터마다 다릅니다"

@@ -23,6 +23,10 @@
         "name": "data"
       },
       {
+        "help": "스토리지 한도 임시 증량 신청, 반납",
+        "name": "increase"
+      },
+      {
         "help": "규칙별 내 현황 (로그인 노드의 `usage`와 같은 내용)",
         "name": "usage"
       },
@@ -274,6 +278,29 @@
             "--group"
           ],
           "help": "pending jobs above running ones (--no-group: job ID order)",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "--start"
+          ],
+          "help": "only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "-S",
+            "--sort"
+          ],
+          "help": "the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start)",
+          "metavar": "COLUMNS"
+        },
+        {
+          "flags": [
+            "-r",
+            "--array"
+          ],
+          "help": "each waiting task of a job array on a line of its own",
           "metavar": ""
         },
         {
@@ -1016,6 +1043,15 @@
       "people": 5,
       "per_team": 1
     },
+    "quota_increase": {
+      "amount": 5497558138880,
+      "filesystem": "/home",
+      "fill": 0.8,
+      "guaranteed_days": 30,
+      "max_days": 90,
+      "notice_days": 3,
+      "places": 5
+    },
     "running_limits": true,
     "shared_grace_days": 3,
     "shared_stale_days": 60,
@@ -1408,6 +1444,11 @@
       "slack"
     ],
     "dashboards": [
+      {
+        "folder": "Cluster",
+        "title": "Cluster overview",
+        "uid": "cluster-overview"
+      },
       {
         "folder": "Nodes",
         "title": "GPU node",

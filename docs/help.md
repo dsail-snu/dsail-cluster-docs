@@ -25,6 +25,7 @@
 | `/dsail-cluster unban` | 로그인 실패로 차단된 IP 주소 해제 신청 |
 | `/dsail-cluster project` | 공동작업 폴더 신청 (관리: 홈 탭) |
 | `/dsail-cluster data` | 공유 데이터(데이터셋, 모델, 컨테이너 이미지) 신청 |
+| `/dsail-cluster increase` | 스토리지 한도 임시 증량 신청, 반납 |
 | `/dsail-cluster usage` | 규칙별 내 현황 (로그인 노드의 `usage`와 같은 내용) |
 | `/dsail-cluster help` | 명령 목록 |
 

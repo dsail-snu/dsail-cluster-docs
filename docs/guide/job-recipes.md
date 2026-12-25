@@ -325,6 +325,21 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
      python train.py
 ```
 
+## 화면 없는 GPU 렌더링 { #gpu-렌더링 }
+
+컴퓨팅 노드에는 NVIDIA의 Vulkan과 EGL 드라이버가 설치되어 있어, 모니터 없이 GPU로 렌더링할 수 있습니다.
+잡 안에서 GPU가 보이는지 먼저 확인하세요.
+
+```bash
+srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=00:05:00 vulkaninfo --summary
+```
+
+- `deviceName`에 NVIDIA GPU 이름이 나오면 됩니다.
+- EGL을 쓰는 프로그램에는 그 프로그램의 설정으로 EGL을 고릅니다. 예: MuJoCo는 `export MUJOCO_GL=egl`,
+  PyOpenGL은 `export PYOPENGL_PLATFORM=egl`.
+- 컨테이너에는 그래픽 드라이버가 기본으로 들어가지 않습니다. `export NVIDIA_DRIVER_CAPABILITIES=all`을 하고
+  `srun`에 `--container-env=NVIDIA_DRIVER_CAPABILITIES`를 붙이세요.
+
 ## 서버형 잡 { #서버형-잡-vllm-등 }
 
 vLLM 같은 추론 서버를 잡으로 띄우는 방법입니다.

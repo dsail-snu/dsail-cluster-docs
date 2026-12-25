@@ -196,6 +196,10 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 | `/scratch` | 5 TiB | 2,500만 개 |
 
 - 파일 수 한도는 용량에 비례합니다(1 TiB당 약 500만 개). 작은 파일이 수천만 개 쌓이면 파일 서버가 느려져 모든 사용자가 불편을 겪습니다. 작은 파일은 묶음 포맷(tar, WebDataset, HDF5, Arrow 등)으로 합쳐 두세요.
+- **`/home` 임시 증량**: 잠시 더 필요하면 Slack에서 `/dsail-cluster increase`로 신청하세요. 사유를 적으면 승인 없이 한도가 5 TiB 늘어납니다.
+    - 동시에 5명까지 쓸 수 있습니다. 자리나 `/home`의 여유가 부족하면 대기했다가 자동으로 시작합니다. 최근 1년 동안 적게 쓴 사람이 먼저입니다.
+    - 30일은 보장되고 최장 90일입니다. 그 사이에 대기자가 있거나 `/home` 사용률이 80% 이상이면 먼저 끝날 수 있습니다. 끝나기 3일 전에 DM으로 알려 드립니다.
+    - 끝나면 원래 한도로 돌아갑니다. 파일은 지우지 않지만, 한도 아래로 줄일 때까지 더 쓸 수 없습니다. 같은 명령으로 먼저 반납할 수 있습니다.
 <!-- END GENERATED: quota:section -->
 
 내 사용량과 한도는 <!-- BEGIN GENERATED: rule:disk:check -->`usage storage`<!-- END GENERATED: rule:disk:check -->로 봅니다. -> [스토리지: 용량 한도와 정리](../guide/storage.md#용량-한도와-정리)
