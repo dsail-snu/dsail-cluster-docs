@@ -231,8 +231,8 @@ sbatch --dependency=afterok:$TRAIN eval.sbatch
 | `singleton` | 같은 이름의 내 잡이 한 번에 하나씩만 실행 |
 
 - 여러 잡을 기다리려면 `afterok:<JOBID1>:<JOBID2>`처럼 콜론으로 잇습니다.
-- 앞 잡이 실패해 조건을 만족할 수 없게 되면 뒤 잡은 `DependencyNeverSatisfied`로 대기 상태에
-  남습니다. `scancel`로 지우세요.
+- 앞 잡이 실패해 조건을 만족할 수 없게 되면 뒤 잡은 자동으로 취소됩니다. 원인을 고친 뒤 두 잡을
+  다시 제출하세요.
 
 ## 체크포인트와 재시작
 

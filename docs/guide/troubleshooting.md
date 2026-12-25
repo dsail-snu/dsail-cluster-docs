@@ -52,7 +52,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 | `QOSMax*PerJob` 등 | 잡 하나의 요청이 한도를 넘음 | 이대로는 시작되지 않음. 잡을 취소하고 요청을 줄여 다시 제출 |
 | `ReqNodeNotAvail`, `Reserved` | 점검이나 예약으로 노드를 쓸 수 없음 | 점검이 끝날 때까지 기다리기. 공지 확인 |
 | `Dependency` | 선행 잡(`--dependency`)을 기다리는 중 | 선행 잡 상태 확인 |
-| `DependencyNeverSatisfied` | 선행 잡이 조건을 만족하지 못하고 끝남 | 잡을 취소하고 다시 제출 |
+| `DependencyNeverSatisfied` | 선행 잡이 조건을 만족하지 못하고 끝남 | 잡은 자동으로 취소됨. 원인을 고친 뒤 다시 제출 |
 | `BeginTime` | `--begin`으로 정한 시각을 기다리는 중 | 정상. 그 시각에 시작됨 |
 | `JobHeldUser` | 내가 잡을 보류함(`scontrol hold`) | `scontrol release <JOBID>` |
 | `JobHeldAdmin` | 관리자가 잡을 보류함 | 관리자에게 문의 |

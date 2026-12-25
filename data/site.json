@@ -1342,9 +1342,9 @@
       "title": "로그인 노드 과부하 프로그램",
       "title_en": "Programs overloading shared services",
       "values": {
+        "login_load_ask_seconds": 2,
         "login_load_polling_minutes": 10,
         "login_load_polling_mode": "enforce",
-        "login_load_polling_per_minute": 20,
         "login_load_tree_size_mode": "enforce",
         "login_load_tree_size_seconds": 60
       }
