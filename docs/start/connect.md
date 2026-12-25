@@ -33,8 +33,8 @@ GPU 연산은 로그인 노드가 아니라 Slurm이 할당한 **컴퓨팅 노�
 
 ```bash
 # 본인 PC(노트북, 데스크톱)의 터미널에서 실행
-ssh-keygen -t ed25519 -C "you@example.com"
-# 엔터를 몇 번 누르면 ~/.ssh/id_ed25519(개인키)와 id_ed25519.pub(공개키)가 생깁니다
+ssh-keygen -t rsa -b 4096 -C "you@example.com"
+# 엔터를 몇 번 누르면 ~/.ssh/id_rsa(개인키)와 id_rsa.pub(공개키)가 생깁니다
 ```
 
 ### 2. 공개키를 클러스터에 등록
@@ -43,7 +43,7 @@ ssh-keygen -t ed25519 -C "you@example.com"
 ssh-copy-id -p <SSH 포트> <아이디>@<로그인 주소>
 ```
 
-`ssh-copy-id`가 없거나 안 되면 공개키(`~/.ssh/id_ed25519.pub`) 내용을 클러스터의 `~/.ssh/authorized_keys`에 직접 추가하세요.
+`ssh-copy-id`가 없거나 안 되면 공개키(`~/.ssh/id_rsa.pub`) 내용을 클러스터의 `~/.ssh/authorized_keys`에 직접 추가하세요.
 
 ### 3. 접속
 
@@ -60,12 +60,16 @@ Host cluster
     HostName <로그인 주소>
     User <아이디>
     Port <SSH 포트>
-    IdentityFile ~/.ssh/id_ed25519
+    IdentityFile ~/.ssh/id_rsa
+    IdentitiesOnly yes
     ServerAliveInterval 60
     ControlMaster auto
     ControlPath ~/.ssh/cm-%C
     ControlPersist 10m
 ```
+
+`IdentityFile`에는 등록한 키의 개인키 파일을 적으세요(예: 전에 만든 키가 `id_ed25519`이면 `~/.ssh/id_ed25519`). `IdentitiesOnly yes`는 그 키만 보냅니다.
+SSH 에이전트에 키가 많으면 맞는 키를 보내기 전에 접속이 끊기고, 그 접속은 로그인 실패로 셉니다.
 
 `ControlMaster` 세 줄은 한 번 연 접속을 다시 쓰고, 마지막 창을 닫은 뒤에도 10분 동안 열어 둡니다. 창을 여러 개 열거나 `scp`를 할 때 새로 로그인하지 않아
 빠르고, 로그인 노드와 네트워크의 부담도 줄어듭니다.

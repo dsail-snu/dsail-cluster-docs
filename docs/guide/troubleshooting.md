@@ -11,6 +11,12 @@
 - **해결**: <!-- BEGIN GENERATED: bot:unban -->`/dsail-cluster unban`으로 해제를 신청하세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
 - **예방**: SSH 키를 등록해 비밀번호 없이 접속하세요. -> [접속하기](../start/connect.md), [접속 보안](../policy/rules.md#접속-보안)
 
+### `Too many authentication failures`
+
+SSH 에이전트에 키가 여러 개 있으면 맞는 키를 보내기 전에 접속이 끊깁니다. 이 접속도 로그인 실패로 세고, 반복되면 IP가 차단됩니다.
+
+- **해결**: 내 PC의 `~/.ssh/config`에서 그 서버의 `Host` 아래에 `IdentityFile`과 `IdentitiesOnly yes`를 넣으세요. -> [접속하기](../start/connect.md)
+
 ### 밖에서 접속이 안 돼요
 
 외부 접속에 쓰는 주소와 포트는 계정 발급 때 관리자가 알려 줍니다.
