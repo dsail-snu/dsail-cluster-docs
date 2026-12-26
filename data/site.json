@@ -61,7 +61,7 @@
             "-a",
             "--all"
           ],
-          "help": "include QoS held by no user (Slurm's built-in normal)",
+          "help": "include QoS held by no user",
           "metavar": ""
         },
         {
@@ -277,7 +277,7 @@
           "flags": [
             "--group"
           ],
-          "help": "pending jobs above running ones (--no-group: job ID order)",
+          "help": "pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order)",
           "metavar": ""
         },
         {
@@ -317,6 +317,14 @@
           ],
           "help": "the nodes of pools without GPUs, not only their totals",
           "metavar": ""
+        },
+        {
+          "default": "gpus",
+          "flags": [
+            "--pool-order"
+          ],
+          "help": "the pools without GPUs, then the others by their GPUs (gpus: the oldest generation first) or by their nodes' numbers (nodes)",
+          "metavar": "BY"
         },
         {
           "default": "grouped",
@@ -1023,6 +1031,10 @@
   "policy": {
     "accounting_known": true,
     "actions_days": 7,
+    "cpu_jobs_on_gpu_nodes": [
+      12,
+      28
+    ],
     "cpu_jobs_use_default_memory": true,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
@@ -1093,9 +1105,9 @@
     }
   },
   "report_titles": {
-    "disk": "Storage usage",
+    "disk": "Daily storage usage",
     "monthly": "Monthly GPU usage",
-    "usage": "GPU usage",
+    "usage": "Daily GPU usage",
     "weekly": "Weekly GPU usage"
   },
   "reports": {

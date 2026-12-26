@@ -49,7 +49,7 @@
 | 옵션 | 설명 |
 |---|---|
 | `-m`, `--me` | only the QoS you may submit against |
-| `-a`, `--all` | include QoS held by no user (Slurm's built-in normal) |
+| `-a`, `--all` | include QoS held by no user |
 | `-u`, `--user` `NAME` | answer for someone else instead of you |
 | `--usage` | the live usage figures (--no-usage skips the job list) |
 | `--json` | the model as JSON, for scripts (ignores $QOS_OPTIONS) |
@@ -81,12 +81,13 @@
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
-| `--group` | pending jobs above running ones (--no-group: job ID order) |
+| `--group` | pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order) |
 | `--start` | only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first |
 | `-S`, `--sort` `COLUMNS` | the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start) |
 | `-r`, `--array` | each waiting task of a job array on a line of its own |
 | `--split` | break each pool into the partitions it is split across |
 | `--cpu-nodes` | the nodes of pools without GPUs, not only their totals (기본: 켬) |
+| `--pool-order` `BY` | the pools without GPUs, then the others by their GPUs (gpus: the oldest generation first) or by their nodes' numbers (nodes) (기본: `gpus`) |
 | `--view` `WHICH` | the resource table: grouped (pools, their nodes), partitions, nodes or gpus (기본: `grouped`) |
 | `-P`, `--partitions` | pool totals only (--view partitions) |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N (--view nodes) |

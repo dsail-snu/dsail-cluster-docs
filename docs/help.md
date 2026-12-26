@@ -7,7 +7,7 @@
 |---|---|
 | `#infra-help` | 질문, 문제 신고, 요청 |
 | `#infra-announce` | 공지: 규정 변경, 점검, 소프트웨어 업데이트 |
-| `#infra-status-dsail` | 클러스터 상태: GPU usage, Weekly GPU usage, Monthly GPU usage, Storage usage |
+| `#infra-status-dsail` | 클러스터 상태: Daily GPU usage, Daily storage usage, Weekly GPU usage, Monthly GPU usage |
 <!-- END GENERATED: chat:channels -->
 
 문의하기 전에 [자주 묻는 질문과 문제 해결](guide/troubleshooting.md)에 같은 증상이 있는지 확인해 주세요.
