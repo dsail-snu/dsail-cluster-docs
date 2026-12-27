@@ -431,7 +431,7 @@ sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30,GrpTRES%30
 
 잡 알림: <!-- BEGIN GENERATED: service:job_notices -->잡에 `--mail-type=END,FAIL`(또는 `BEGIN`, `ALL` 등)을 지정하면 잡이 그 상태가 될 때 잡의 소유자에게 DM으로 알려 드립니다. `--mail-user`는 지정하지 않아도 됩니다. 짧은 시간에 알림이 여러 번 생기면 한 메시지로 묶어 보냅니다. 알림은 봇의 홈 탭에서 끌 수 있습니다.<!-- END GENERATED: service:job_notices -->
 
-`--time`이 파티션 상한보다 길면 제출은 되지만 `PartitionTimeLimit` 사유로 시작하지 못하고 계속 대기합니다. 상한은 `qos`와 `scontrol show partition`으로 확인하세요.
+`--time`이 파티션 상한보다 길면 제출이 거부됩니다(`Requested time limit is invalid`). 파티션 상한 안이라도 QoS의 상한보다 길면 제출은 되지만 `QOSMaxWallDurationPerJobLimit` 사유로 시작하지 못하고 계속 대기합니다. 상한은 `qos`와 `scontrol show partition`으로 확인하세요.
 컨테이너 옵션은 [컨테이너 가이드](../guide/containers.md)에 있습니다.
 
 전체 옵션은 `man sbatch`, `man srun`, [Slurm 공식 문서](https://slurm.schedmd.com/sbatch.html)에 있습니다.

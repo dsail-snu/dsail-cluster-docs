@@ -56,7 +56,7 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 | `BeginTime` | `--begin`으로 정한 시각을 기다리는 중 | 정상. 그 시각에 시작됨 |
 | `JobHeldUser` | 내가 잡을 보류함(`scontrol hold`) | `scontrol release <JOBID>` |
 | `JobHeldAdmin` | 관리자가 잡을 보류함 | 관리자에게 문의 |
-| `PartitionTimeLimit`, `BadConstraints` | 요청이 노드나 시간 조건에 맞지 않음 | `--time`, GPU 타입, 개수 점검 |
+| `PartitionTimeLimit`, `BadConstraints` | 요청이 노드나 시간 조건에 맞지 않음 | `--time`, GPU 타입, 개수 점검. `BadConstraints` 잡은 [자동으로 취소됨](../policy/rules.md#unrunnable-job) |
 
 진단 명령입니다.
 
@@ -161,22 +161,6 @@ NVIDIA 드라이버가 root에게만 열기 때문입니다. 필요하면 관리
 
 `module avail cuda`로 설치된 버전을 확인하세요. 원하는 버전이 없으면 CUDA가 들어 있는 컨테이너를 쓰거나
 관리자에게 요청하세요. -> [모듈](modules.md)
-
-### Ray가 `/tmp/ray` 권한 오류로 시작하지 않아요
-
-Ray는 기본으로 노드의 `/tmp/ray`에 소켓과 로그를 둡니다. 같은 노드에서 다른 사람의 Ray가 이 디렉터리를 먼저
-만들었다면 내 Ray는 `Permission denied`로 시작하지 못합니다. 내 Ray 둘이 한 노드에서 돌면 서로의 세션이 섞입니다.
-잡마다 따로 쓰도록 스크립트 안에서 경로를 지정하세요.
-
-```bash
-export RAY_TMPDIR=/tmp/ray-$SLURM_JOB_ID      # ray.init(), ray start가 이 아래(<경로>/ray)를 씁니다
-# 또는: ray start --head --temp-dir=/tmp/ray-$SLURM_JOB_ID
-```
-
-- `/tmp` 아래의 짧은 경로를 쓰세요. Ray의 소켓 경로에는 길이 제한(107바이트)이 있어 `/home` 아래의 긴 경로는 실패할 수 있습니다.
-  공유 스토리지에 두면 느리기도 합니다.
-- 잡이 끝나면 내 `/tmp` 파일은 정리됩니다. 로그를 남기려면 잡 안에서 필요한 것만 홈으로 복사하세요.
-  -> [자원 격리](../reference/slurm.md#자원-격리)
 
 ### `/home` 파일 접근이 느려요
 
