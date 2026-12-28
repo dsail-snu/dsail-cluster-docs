@@ -7,7 +7,7 @@
         "name": "join"
       },
       {
-        "help": "계정 정리 신청 (졸업 등)",
+        "help": "계정 정리 신청 (졸업 등), 계정과 파일 삭제 신청",
         "name": "leave"
       },
       {
@@ -24,7 +24,7 @@
       },
       {
         "help": "스토리지 한도 임시 증량 신청, 반납",
-        "name": "increase"
+        "name": "quota"
       },
       {
         "help": "규칙별 내 현황 (로그인 노드의 `usage`와 같은 내용)",
@@ -1064,7 +1064,7 @@
       "per_team": 1
     },
     "quota_increase": {
-      "amount": 5497558138880,
+      "factor": 1.5,
       "filesystem": "/home",
       "fill": 0.8,
       "guaranteed_days": 30,
@@ -1111,10 +1111,10 @@
     "weekly": "Weekly GPU usage"
   },
   "reports": {
-    "disk": "*-*-* 09:00:00",
-    "monthly": "*-*-01 09:00:00",
+    "disk": "*-*-* 00:05:00",
+    "monthly": "*-*-01 00:15:00",
     "usage": "hourly",
-    "weekly": "Mon *-*-* 09:00:00"
+    "weekly": "Mon *-*-* 00:10:00"
   },
   "rules": [
     {
@@ -1357,7 +1357,7 @@
         "login_load_ask_seconds": 2,
         "login_load_polling_minutes": 10,
         "login_load_polling_mode": "enforce",
-        "login_load_tree_size_mode": "enforce",
+        "login_load_tree_size_mode": "off",
         "login_load_tree_size_seconds": 60
       }
     },
