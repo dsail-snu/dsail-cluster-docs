@@ -71,8 +71,8 @@ torchrun --standalone --nproc_per_node="$SLURM_GPUS_ON_NODE" train_ddp.py
 
 - CPU와 메모리는 GPU 수에 비례해 자동으로 할당됩니다.
 - 한 노드에 요청할 수 있는 GPU 수는 그 노드에 달린 GPU 수까지입니다. `sinfo -o "%N %G"`로 확인하세요.
-- `pro_6000` GPU가 8장인 노드의 잡에는 GPU끼리 직접 통신하는 NCCL 설정(`NCCL_P2P_LEVEL`, 노드에 따라 `NCCL_MIN_CTAS`)이
-  미리 들어 있습니다. 측정에서 GPU 4장 학습이 27~47% 빨라졌습니다. 다른 값을 쓰려면 스크립트에서 `export`하세요. 그 값이 우선합니다.
+- 모든 GPU 잡에는 한 소켓의 GPU끼리 직접 통신하게 하는 NCCL 설정(`NCCL_P2P_LEVEL`, `NCCL_MIN_CTAS`)이 들어 있습니다.
+  우리 서버에서 재서 가장 빨랐던 값입니다. 따로 설정할 필요가 없고, 잡 스크립트에서 직접 정하면 그 값을 씁니다.
 - 노드 사이에 고속 네트워크(인터커넥트)가 없는 클러스터에서는 여러 GPU를 **한 노드 안에서** 쓰는 것이
   원칙입니다. 여러 노드에 걸친 학습이 필요하면 먼저 [관리자에게 문의](../help.md)하세요.
 
@@ -106,7 +106,7 @@ srun torchrun --nnodes="$SLURM_NNODES" --nproc_per_node="$SLURM_GPUS_ON_NODE" \
 GPU가 필요 없는 전처리, 분석 등에 씁니다. **GPU 옵션을 빼면** CPU 잡이 됩니다.
 
 <!-- BEGIN GENERATED: policy:cpu_jobs_on_gpu_nodes -->
-GPU를 요청하지 않은 잡(CPU 잡)은 GPU 노드 한 대에서 CPU를 노드에 따라 최대 **12~28개**까지 쓸 수 있습니다. 그 노드의 CPU 잡이 모두 함께 쓰는 수이며, 나머지 CPU는 GPU 잡의 몫입니다. 더 많이 요청하면 제출이 거부되고, 그 노드에서 요청할 수 있는 수가 화면에 표시됩니다.
+GPU를 요청하지 않은 잡(CPU 잡)은 GPU 노드 한 대에서 CPU를 노드에 따라 최대 **24~120개**까지 쓸 수 있습니다. 그 노드의 CPU 잡이 모두 함께 쓰는 수이며, 나머지 CPU는 GPU 잡의 몫입니다. 더 많이 요청하면 제출이 거부되고, 그 노드에서 요청할 수 있는 수가 화면에 표시됩니다.
 <!-- END GENERATED: policy:cpu_jobs_on_gpu_nodes -->
 
 ```bash
