@@ -1033,10 +1033,11 @@
     "actions_days": 7,
     "cpu_jobs_on_gpu_nodes": [
       24,
-      32,
-      120
+      56,
+      164
     ],
     "cpu_jobs_use_default_memory": true,
+    "force_cpu_partition": true,
     "force_gpu_partition": true,
     "gpu_jobs_use_defaults": true,
     "gpu_nodes_gpu_only": false,

@@ -106,7 +106,7 @@ srun torchrun --nnodes="$SLURM_NNODES" --nproc_per_node="$SLURM_GPUS_ON_NODE" \
 GPU가 필요 없는 전처리, 분석 등에 씁니다. **GPU 옵션을 빼면** CPU 잡이 됩니다.
 
 <!-- BEGIN GENERATED: policy:cpu_jobs_on_gpu_nodes -->
-GPU를 요청하지 않은 잡(CPU 잡)은 GPU 노드 한 대에서 CPU를 노드에 따라 최대 **24~120개**까지 쓸 수 있습니다. 그 노드의 CPU 잡이 모두 함께 쓰는 수이며, 나머지 CPU는 GPU 잡의 몫입니다. 더 많이 요청하면 제출이 거부되고, 그 노드에서 요청할 수 있는 수가 화면에 표시됩니다.
+GPU를 요청하지 않은 잡(CPU 잡)은 GPU 노드 한 대에서 CPU를 노드에 따라 최대 **24~164개**까지 쓸 수 있습니다. 그 노드의 CPU 잡이 모두 함께 쓰는 수이며, 나머지 CPU는 GPU 잡의 몫입니다. 더 많이 요청하면 제출이 거부되고, 그 노드에서 요청할 수 있는 수가 화면에 표시됩니다.
 <!-- END GENERATED: policy:cpu_jobs_on_gpu_nodes -->
 
 ```bash
