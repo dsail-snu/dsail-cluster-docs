@@ -277,7 +277,7 @@
           "flags": [
             "--group"
           ],
-          "help": "pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order)",
+          "help": "pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority, the last of a pool to start next (--no-group: job ID order)",
           "metavar": ""
         },
         {
