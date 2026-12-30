@@ -81,7 +81,7 @@
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
-| `--group` | pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority, the last of a pool to start next (--no-group: job ID order) |
+| `--group` | pending jobs above running ones, each by pool, node, QoS, user and job ID (--no-group: by job ID alone) |
 | `--start` | only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first |
 | `-S`, `--sort` `COLUMNS` | the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start) |
 | `-r`, `--array` | each waiting task of a job array on a line of its own |
