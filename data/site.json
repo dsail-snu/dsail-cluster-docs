@@ -1169,14 +1169,17 @@
       "title_en": "Shared storage I/O",
       "values": {
         "io_cancel_spared_share": 0.06,
+        "io_logins_ended": true,
         "io_mounts": [
           "/home"
         ],
         "io_over_minutes": 15,
+        "io_shared_mounts": [],
         "io_slow_minutes": 5,
         "io_slow_seconds": {
           "/home": 0.1
         },
+        "prometheus_fs_slow_ms": 100,
         "slurm_usage_report_io_cancel_after_hours": 1,
         "slurm_usage_report_io_cancel_jobs": "enforce",
         "slurm_usage_report_io_cancel_window_hours": 3,
