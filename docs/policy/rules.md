@@ -9,7 +9,7 @@
 
 ## 핵심 요약
 
-1. **GPU를 점유하는 세션**(인터랙티브 셸, 노트북, 대기 중인 추론 서버 등)은 **팀 QoS**로 실행하고, 다 쓰면 **즉시 반납**하세요.
+1. **GPU를 점유하는 세션**(인터랙티브 셸, 노트북, 대기 중인 추론 서버 등)은 **`high` QoS**로 실행하고, 다 쓰면 **즉시 반납**하세요.
 2. **SSH 키를 반드시 등록**하세요. 비밀번호를 여러 번 틀리면 접속 IP가 차단됩니다.
 3. **AI 에이전트(Claude Code, Codex CLI 등)는 쓸 수 있지만, 그 에이전트에 [AI 에이전트 규칙](ai-agents.md)을 반드시 넣어야 합니다.** 에이전트가 한 일의 책임은 그 에이전트를 실행한 사용자에게 있습니다.
 
@@ -22,7 +22,7 @@
 ### <!-- BEGIN GENERATED: rule:running-limits:title -->실행 자원 한도<!-- END GENERATED: rule:running-limits:title --> { #running }
 
 <!-- BEGIN GENERATED: rule:running-limits -->
-한 사람이 동시에 실행하는 잡 수와 자원에는 QoS마다 한도가 있습니다. 한도는 `qos`로 확인하세요. 한도에 도달하면 다음 잡은 실행 중인 잡이 끝날 때까지 **대기**합니다.
+한 사람이나 한 팀이 동시에 쓰는 자원에는 QoS마다 한도가 있습니다. 한도는 `qos`로 확인하세요. 한도에 도달하면 다음 잡은 실행 중인 잡이 끝날 때까지 **대기**합니다.
 <!-- END GENERATED: rule:running-limits -->
 
 QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 쓰고 있는 자원은 <!-- BEGIN GENERATED: rule:running-limits:check -->`usage submit`<!-- END GENERATED: rule:running-limits:check -->으로 확인합니다.
@@ -38,8 +38,8 @@ QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 �
 
 잡 하나가 한 노드에서 쓰는 GPU 수는 <!-- BEGIN GENERATED: policy:gpus_per_node -->1, 2, 4, 8<!-- END GENERATED: policy:gpus_per_node --> 중 하나여야 합니다.
 
-!!! tip "QoS와 내 팀 QoS 확인"
-    `qos`를 실행하세요. 쓸 수 있는 QoS, 선점 관계(무엇을 선점하고 무엇에 선점당하는지), 팀 몫 사용량이 한 번에 나옵니다.
+!!! tip "QoS와 팀 몫 확인"
+    `qos`를 실행하세요. QoS별 한도, 선점 관계(무엇을 선점하고 무엇에 선점당하는지), 팀 몫 사용량이 한 번에 나옵니다.
     배경 설명은 [Slurm 레퍼런스: QoS](../reference/slurm.md#qos)를 보세요.
 
 ### <!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title --> { #unrunnable-job }
@@ -277,8 +277,8 @@ AI 코딩 에이전트(Claude Code, Codex CLI 등)는 쓸 수 있습니다. 다�
 
 - [ ] GPU 타입을 명시했나요? (`--gres=gpu:<GPU 타입>:N`)
 - [ ] 노드당 GPU 수가 <!-- BEGIN GENERATED: policy:gpus_per_node -->1, 2, 4, 8<!-- END GENERATED: policy:gpus_per_node --> 중 하나인가요?
-- [ ] GPU를 점유하는 세션이라면 팀 QoS인가요? (`qos`로 내 QoS 확인)
-- [ ] 기본 QoS로 실행하는 긴 잡이라면 선점에 대비해 체크포인트를 남기나요?
+- [ ] GPU를 점유하는 세션이라면 `--qos=high`인가요?
+- [ ] `low`로 실행하는 긴 잡이라면 선점에 대비해 체크포인트를 남기나요?
 - [ ] GPU 잡이라면 파티션, CPU, 메모리를 직접 지정하지 않았나요? (메모리를 적으면 제출이 거부됩니다)
 - [ ] AI 에이전트가 제출한다면 그 에이전트에 [AI 에이전트 규칙](ai-agents.md)을 넣었나요?
 

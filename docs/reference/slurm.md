@@ -26,7 +26,7 @@
 <!-- BEGIN GENERATED: commands:table -->
 | 명령 | 내용 |
 |---|---|
-| `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
+| `qos` | QoS마다 사용량과 한도, 선점 관계 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
@@ -77,7 +77,7 @@
 | `-a`, `--all` | everything: everyone's jobs (--queue all), USERS, every pool's nodes, and after this cluster each other one its accounting database serves |
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 켬) |
-| `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 켬) |
+| `--teams` | each job's and user's team, and with USERS each team's quota of GPUs in use (기본: 켬) |
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
@@ -206,46 +206,75 @@ QoS(Quality of Service)는 잡의 **우선순위, 한도, 선점 권한**을 정
 
 ### 등급
 
-| 등급 | 사용자 | 특징 |
-|---|---|---|
-| **기본 QoS** | 모든 사용자 | `--qos`를 생략하면 이 QoS로 제출됩니다. 남는 자원을 쓰는 대신 **선점될 수 있습니다**. 실행 시간 한도가 있습니다 |
-| **팀 QoS** | 팀마다 하나 | 우선순위가 높고, **팀 몫의 GPU 안에서** 기본 QoS 잡을 선점하고 먼저 실행됩니다 |
+모든 팀이 같은 두 등급을 씁니다. `--qos`를 적지 않으면 `low`입니다. 대기 줄에서는 `high`가 `low`보다 항상 앞섭니다.
+같은 이름이라도 **CPU 잡과 GPU 잡의 한도가 다릅니다.** GPU를 요청하면 GPU 잡, 요청하지 않으면 CPU 잡입니다.
 
-이 밖에 운영자의 긴급 대응용 QoS가 있을 수 있습니다. 정확한 이름, 몫, 한도는 **`qos`로 확인하세요.**
+<!-- BEGIN GENERATED: qos:kinds -->
+**CPU 잡**
+
+| QoS | 최대 실행 시간 | 사용자당 CPU 한도 | 이 잡이 선점하는 잡 | 이 잡을 선점하는 잡 |
+|---|---|---|---|---|
+| `low` (기본값) | 7일 | 제한 없음 | 없음 | `high` QoS의 CPU 잡 |
+| `high` | 하루 | 256개 | `low` QoS의 CPU 잡 | 없음 |
+
+**GPU 잡**
+
+| QoS | 최대 실행 시간 | GPU 한도 | GPU 잡 제출 방법 | 이 잡이 선점하는 잡 | 이 잡을 선점하는 잡 |
+|---|---|---|---|---|---|
+| `low` (기본값) | 하루 | 제한 없음 | `sbatch` | 없음 | `high` QoS의 GPU 잡 |
+| `high` | 7일 | 팀별 한도 | `sbatch`, `srun`, `salloc` | `low` QoS의 GPU 잡 | 없음 |
+<!-- END GENERATED: qos:kinds -->
+
+- CPU 한도는 한 사람이 동시에 실행하는 CPU 잡의 CPU를 모두 더한 수입니다. GPU 잡이 쓰는 CPU는 세지 않습니다.
+- GPU 노드의 CPU는 GPU 잡 몫과 CPU 잡 몫으로 나뉘어 있습니다. 그래서 CPU 잡과 GPU 잡은 서로를 기다리게 하지 않고, 서로 선점하지도 않습니다.
+
+이 밖에 운영자가 긴급 대응에 쓰는 QoS가 있고, 이 QoS의 잡은 다른 모든 잡을 선점할 수 있습니다. 지금 한도와 사용량은 **`qos`로 확인하세요.**
 
 ```bash
-qos                  # 제출 가능한 QoS 전체. 내 것 표시, 선점 관계와 팀 몫 포함
+qos                  # QoS마다 우선순위, 선점 관계, 한도와 팀별 GPU 몫
 qos --help           # 전체 옵션 (항상 최신)
 ```
 
-`qos`는 내가 속한 계정을 모두 합쳐 보여 주므로, 여러 계정에 속해 있어도 한 번에 확인할 수 있습니다. 원본 데이터는 아래 명령으로 봅니다.
+원본 데이터는 아래 명령으로 봅니다.
 
 ```bash
 sacctmgr show assoc user=$USER format=Account,User,QOS%50,DefaultQOS
-sacctmgr show qos format=Name,Priority,Preempt%40,GrpTRES%40,MaxWall
+sacctmgr show qos format=Name,Priority,Preempt%40,MaxWall
 ```
 
-- 팀 QoS는 **반드시 내 소속 팀 것**을 쓰세요. -> [규정](../policy/rules.md#잡-제출-규칙)
-- GPU를 점유하는 세션은 **팀 QoS**로 실행하고, 다 쓰면 바로 반납합니다. -> [규정: 디버깅](../policy/rules.md#디버깅)
+- GPU를 점유하는 세션은 **`high`**로 실행하고, 다 쓰면 바로 반납합니다. -> [규정: 디버깅](../policy/rules.md#디버깅)
 
 ```bash
-sbatch --qos=<팀 QoS> job.sbatch    # --qos 생략 시 기본 QoS
+sbatch --qos=high job.sbatch    # --qos 생략 시 low
 ```
 
-### 팀 몫과 `QOSGrpGRES` 대기
+!!! note "예전 QoS 이름"
+    2026년 12월까지는 팀마다 `high_`로 시작하는 QoS가 따로 있었고, CPU 잡용 `medium`도 있었습니다. 그 이름을 적은 스크립트도 `high`로 실행되고, 제출할 때 새 이름을 알려 줍니다.
 
-팀 QoS에는 **팀 전체가 동시에 쓸 수 있는 GPU 수** 상한(`GrpTRES`)이 있습니다. **그 QoS로 실행 중인 모든 잡의 GPU를 합쳐** 셉니다.
+### 팀 몫과 `AssocGrpLicense` 대기
 
-그래서 클러스터에 GPU가 남아 있어도 내 잡이 `(QOSGrpGRES)` 사유로 대기할 수 있습니다. 팀원들이 팀 몫을 이미 쓰고 있다는 뜻이고, `qos`의 사용량 막대가 바로 이 숫자입니다.
+**팀 전체가 `high`로 동시에 쓸 수 있는 GPU 수**가 GPU 타입마다 정해져 있습니다. 팀원들이 `high`로 실행 중인 모든 잡의 GPU를 합쳐 셉니다. `low` 잡의 GPU는 세지 않습니다.
+내 팀은 제출할 때 자동으로 정해지므로 따로 적을 것이 없습니다.
+
+그래서 클러스터에 GPU가 남아 있어도 내 잡이 `(AssocGrpLicense)` 사유로 대기할 수 있습니다. 팀원들이 팀 몫을 이미 쓰고 있다는 뜻이고, `sq`와 `qos`의 팀 표가 바로 이 숫자입니다.
 
 방법은 둘입니다.
 
 1. 팀원의 잡이 끝나기를 기다립니다.
-2. 기본 QoS로 제출해 남는 자원으로 지금 시작합니다. 대신 선점될 수 있습니다.
+2. `low`로 제출해 남는 자원으로 지금 시작합니다. 대신 선점될 수 있습니다.
+
+### 여러 팀이 함께하는 프로젝트
+
+프로젝트에 GPU 몫이 따로 있으면, 그 프로젝트의 구성원은 `high` 대신 프로젝트 이름의 QoS를 적습니다. 그 잡의 GPU는 팀 몫이 아니라 프로젝트 몫으로 셉니다. 우선순위와 선점은 `high`와 같습니다.
+사용량은 다른 잡과 똑같이 내 Fairshare 점수에 들어갑니다.
+
+```bash
+sbatch --qos=<프로젝트 이름> job.sbatch
+```
 
 !!! note "GPU 타입을 꼭 적어야 하는 이유"
-    QoS의 GPU 한도는 GPU 타입마다 걸려 있고, Slurm은 **잡이 요청한 자원**을 보고 한도를 검사합니다.
-    타입 없이 `--gres=gpu:4`로 요청하면 타입별 한도 검사가 제대로 되지 않을 수 있으니, 항상 `--gres=gpu:<GPU 타입>:N`으로 적습니다.
+    팀 몫은 GPU 타입마다 정해져 있습니다. 타입 없이 `--gres=gpu:4`로 요청하면 기본 타입으로 제출되고 그 타입의 몫을 쓰게 되니,
+    항상 `--gres=gpu:<GPU 타입>:N`으로 적습니다.
 
 ## 우선순위
 
@@ -253,7 +282,7 @@ sbatch --qos=<팀 QoS> job.sbatch    # --qos 생략 시 기본 QoS
 
 | 요소 | 의미 |
 |---|---|
-| **QoS** | 비중이 가장 큼. 팀 QoS 잡이 기본 QoS 잡보다 앞섭니다 |
+| **QoS** | 비중이 가장 큼. `high`가 `low`보다 항상 앞섭니다 |
 | **Fairshare** | 최근에 적게 쓴 사람이 앞섭니다. 많이 쓸수록 점수가 내려가고, 시간이 지나면 서서히 회복됩니다 |
 
 점수는 이 둘로만 정해집니다. 점수가 같으면 먼저 제출한 잡이 앞섭니다.
@@ -294,9 +323,10 @@ sreport cluster AccountUtilizationByUser start=<YYYY-MM-DD> -t hours
 
 ### 선점 관계
 
-- **팀 QoS는 기본 QoS를 선점**합니다.
+- **`high`는 `low`를 선점**합니다. GPU 잡은 GPU 잡만, CPU 잡은 CPU 잡만 선점합니다.
 - 같은 등급끼리는 서로 선점하지 않습니다.
-- 운영자 긴급 QoS가 있다면 그것이 나머지를 선점할 수 있습니다.
+- 운영자의 긴급 QoS는 나머지를 모두 선점할 수 있습니다.
+- 매달 노드를 업데이트할 때는 비워야 할 노드의 `low` 잡도 큐로 돌려보냅니다. 처리는 선점과 같습니다.
 
 QoS마다 선점하는 QoS(`PREEMPTS`)와 선점당하는 QoS(`PREEMPTED BY`)는 **`qos`로 확인하세요.**
 
@@ -341,7 +371,7 @@ trap 'touch /scratch/$USER/ckpt.request' TERM
 | `--gres=gpu:<GPU 타입>:N` (또는 `--gpus=<GPU 타입>:N`) | 그 GPU 타입의 **풀**(그 타입 GPU가 있는 노드 전체)로 제출. 빈 GPU가 있는 노드 중에서 GPU 수가 적은 노드, 이미 많이 쓰이고 있는 노드 순으로 채워 큰 잡이 들어갈 자리를 남깁니다 |
 | GPU를 요청했는데 **타입을 적지 않음** | 기본 타입으로 보정되고 안내 메시지가 나옵니다. 규정에 따라 **항상 타입을 적으세요** |
 | GPU 잡이 `--partition`을 직접 지정 | **무시**하고 그 GPU 타입의 풀로 보냅니다 |
-| `srun`, `salloc`으로 여는 **GPU 세션** | <!-- BEGIN GENERATED: rule:sessions -->`srun`이나 `salloc`으로 여는 GPU 세션은 기본 QoS로 시작할 수 없습니다. 팀 QoS(`--qos=<팀 QoS>`)를 지정하세요.<!-- END GENERATED: rule:sessions --> |
+| `srun`, `salloc`으로 여는 **GPU 세션** | <!-- BEGIN GENERATED: rule:sessions -->`srun`과 `salloc`으로 여는 GPU 세션은 `high` QoS로만 사용할 수 있습니다.<!-- END GENERATED: rule:sessions --> |
 | **GPU를 요청하지 않은 잡(CPU 전용 잡)** | CPU 잡이 쓸 수 있는 노드 전체로 제출. GPU 잡 몫의 코어는 따로 보호됩니다 |
 
 - 파티션은 GPU 타입마다 하나이고, CPU 전용 잡의 파티션이 따로 하나 있습니다. 그 타입의 GPU가 어느 노드에든 비어 있으면 잡은 다른 잡을 선점하지 않고 그 자리로 갑니다.
@@ -402,10 +432,10 @@ sacct -S <YYYY-MM-DD> -E now -X --format=JobID,JobName,State,Elapsed,AllocTRES%4
 sstat -j <JOBID> --format=JobID,MaxRSS,AveCPU,NTasks
 
 # 내 association과 한도
-sacctmgr show assoc user=$USER format=Account,User,QOS%40,GrpTRES,MaxJobs,MaxSubmit
+sacctmgr show assoc user=$USER format=Account,User,QOS%40,MaxJobs,MaxSubmit
 
 # QoS 목록과 한도
-sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30,GrpTRES%30
+sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30
 ```
 
 ## 자주 쓰는 옵션
@@ -423,7 +453,7 @@ sacctmgr show qos format=Name,Priority,Flags,MaxWall,MaxTRESPU%30,GrpTRES%30
 
 # 메타, 스케줄
 --job-name=NAME                  잡 이름
---qos=<팀 QoS>                   QoS (생략하면 기본 QoS)
+--qos=high                       QoS (생략하면 low)
 --time=D-HH:MM:SS                최대 실행 시간 (짧게 적을수록 backfill에 유리)
 --dependency=afterok:JOBID       선행 잡이 성공한 뒤 시작
 --array=A-B%C                    배열 잡 (동시 C개)

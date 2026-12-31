@@ -131,8 +131,8 @@
           "metavar": ""
         }
       ],
-      "summary": "the QoS levels you can submit against",
-      "summary_ko": "쓸 수 있는 QoS와 사용자당 한도",
+      "summary": "the QoS levels, how much of each is in use, and which preempts which",
+      "summary_ko": "QoS마다 사용량과 한도, 선점 관계",
       "usage": "qos [OPTIONS]"
     },
     "sq": {
@@ -247,7 +247,7 @@
           "flags": [
             "--teams"
           ],
-          "help": "with USERS, each user's team and each team's high QoS quota in use",
+          "help": "each job's and user's team, and with USERS each team's quota of GPUs in use",
           "metavar": ""
         },
         {
@@ -1054,7 +1054,6 @@
     "idle_hours": 2,
     "inodes_per_tib": 5000000,
     "interactive_jobs": true,
-    "interactive_team_qos": true,
     "leave_grace_days": 14,
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 500,
@@ -1075,6 +1074,9 @@
       "places": 5
     },
     "running_limits": true,
+    "session_qos": [
+      "high"
+    ],
     "shared_grace_days": 3,
     "shared_stale_days": 60,
     "stale_days": 60,
@@ -1888,8 +1890,8 @@
       ],
       "scope": [],
       "title_not": [],
-      "use": "팀 QoS, 기본 QoS",
-      "why": "The two QoS kinds are 팀 QoS and 기본 QoS on every page."
+      "use": "`high`, `low` 같은 QoS 이름",
+      "why": "A tier goes by its own name, the same for every team."
     },
     {
       "not": [
@@ -2729,6 +2731,60 @@
         "name": "MAKEFLAGS",
         "reader": "GNU make",
         "value": "-j{n}"
+      }
+    ]
+  },
+  "tiers": {
+    "cpu": [
+      {
+        "default": true,
+        "max_cpus_per_person": null,
+        "max_seconds": 604800,
+        "name": "low",
+        "preempted_by": [
+          "high"
+        ],
+        "preempts": [],
+        "sessions": false,
+        "team_gpus": false
+      },
+      {
+        "default": false,
+        "max_cpus_per_person": 256,
+        "max_seconds": 86400,
+        "name": "high",
+        "preempted_by": [],
+        "preempts": [
+          "low"
+        ],
+        "sessions": true,
+        "team_gpus": false
+      }
+    ],
+    "gpu": [
+      {
+        "default": true,
+        "max_cpus_per_person": null,
+        "max_seconds": 86400,
+        "name": "low",
+        "preempted_by": [
+          "high"
+        ],
+        "preempts": [],
+        "sessions": false,
+        "team_gpus": false
+      },
+      {
+        "default": false,
+        "max_cpus_per_person": null,
+        "max_seconds": 604800,
+        "name": "high",
+        "preempted_by": [],
+        "preempts": [
+          "low"
+        ],
+        "sessions": true,
+        "team_gpus": true
       }
     ]
   },

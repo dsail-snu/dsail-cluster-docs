@@ -47,8 +47,8 @@ srun --help | grep container      # Pyxis 옵션이 보이면 사용 가능
 ### 인터랙티브
 
 ```bash
-# GPU를 점유하는 세션이므로 팀 QoS로 실행합니다
-srun --qos=<팀 QoS> --time=04:00:00 \
+# GPU를 점유하는 세션이므로 high로 실행합니다
+srun --qos=high --time=04:00:00 \
      --gres=gpu:<GPU 타입>:1 \
      --container-image=nvcr.io#nvidia/pytorch:<태그> \
      --container-mounts=$HOME:$HOME,/scratch:/scratch \
@@ -188,7 +188,7 @@ Apptainer는 root 권한 없이 사용자 네임스페이스로 동작합니다.
 apptainer pull pytorch.sif docker://nvcr.io/nvidia/pytorch:<태그>
 
 # 2) 잡에서 실행 (--nv: 잡이 받은 GPU를 컨테이너 안에서 씀)
-srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=01:00:00 apptainer exec --nv pytorch.sif python train.py
+srun --qos=high --gres=gpu:<GPU 타입>:1 --time=01:00:00 apptainer exec --nv pytorch.sif python train.py
 ```
 
 - 홈은 컨테이너 안에서도 그대로 보입니다. 다른 경로는 `--bind /scratch`처럼 붙입니다.

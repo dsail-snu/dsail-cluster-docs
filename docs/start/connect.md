@@ -127,15 +127,15 @@ srun --jobid=<JOBID> --overlap --pty bash -i     # 그 잡이 실행 중인 노�
 
 ```bash
 whoami; hostname              # 로그인 노드에 내 계정으로 들어왔는지
-id                            # 소속 그룹(팀) 확인. 팀 QoS와 관련
+id                            # 소속 그룹 확인
 sinfo                         # 노드 상태가 보이면 Slurm 정상
 squeue                        # 현재 큐
-qos                           # 내가 쓸 수 있는 QoS, 선점 관계, 팀 몫
+qos                           # QoS별 한도, 선점 관계, 팀 몫
 module avail 2>&1 | head      # 사용 가능한 소프트웨어 모듈
 usage storage                 # 내 스토리지 사용량과 한도 (파일시스템별)
 ```
 
-- `qos`에서 `▌`로 표시된 것이 내가 쓸 수 있는 QoS입니다. 기본 QoS와 함께 **내 팀 QoS**가 보이는지 확인하고, 보이지 않으면 관리자에게 문의해 주세요. -> [QoS 설명](../reference/slurm.md#qos)
+- `qos`에서 `▌`로 표시된 것이 내가 쓸 수 있는 QoS와 내 팀의 몫입니다. `low`, `high`와 **내 팀**이 표시되는지 확인하고, 보이지 않으면 관리자에게 문의해 주세요. -> [QoS 설명](../reference/slurm.md#qos)
 - 모듈과 CUDA 환경 설정 -> [소프트웨어 모듈](../guide/modules.md)
 - 공유 공간(`/home`, `/scratch`, `/sw`)과 그 쓰임 -> [스토리지와 데이터](../guide/storage.md)
 

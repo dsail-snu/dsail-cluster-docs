@@ -47,8 +47,10 @@ srun --jobid=<JOBID> --overlap --pty bash -i
 | 사유 | 뜻 | 대처 |
 |------|-----|------|
 | `Resources` | 요청한 자원이 아직 비지 않음 | 기다리기. GPU 수나 `--time`을 줄이면 빈틈(backfill)에 먼저 들어갈 수 있음 |
-| `Priority` | 우선순위가 더 높은 잡이 앞에 있음 | 기다리기. `<팀 QoS>` 사용 검토 |
-| `QOSGrpGRES`, `QOSMaxGRESPerUser`, `AssocGrp*` 등 | QoS나 계정 한도(동시 GPU 수, 잡 수 등)에 도달 | 내 잡이나 팀 잡이 끝나면 시작됨. `qos`로 한도와 사용량 확인 |
+| `Priority` | 우선순위가 더 높은 잡이 앞에 있음 | 기다리기. 급하면 `--qos=high` 검토 |
+| `AssocGrpLicense` | 팀 몫의 GPU를 팀이 모두 쓰는 중 | 팀 잡이 끝나면 시작됨. `sq`의 팀 표로 사용량 확인 |
+| `QOSMaxLicensePerUser` | 내 CPU 전용 잡이 그 QoS의 CPU 한도에 도달 | 내 잡이 끝나면 시작됨. `qos`로 한도 확인. `low`에는 이 한도가 없음 |
+| `QOSMax*PerUser`, `AssocGrp*` 등 | QoS나 계정의 다른 한도에 도달 | 내 잡이나 팀 잡이 끝나면 시작됨. `qos`로 한도와 사용량 확인 |
 | `QOSMax*PerJob` 등 | 잡 하나의 요청이 한도를 넘음 | 이대로는 시작되지 않음. 잡을 취소하고 요청을 줄여 다시 제출 |
 | `ReqNodeNotAvail`, `Reserved` | 점검이나 예약으로 노드를 쓸 수 없음 | 점검이 끝날 때까지 기다리기. 공지 확인 |
 | `Dependency` | 선행 잡(`--dependency`)을 기다리는 중 | 선행 잡 상태 확인 |
@@ -92,8 +94,8 @@ QoS와 우선순위는 [Slurm 레퍼런스](../reference/slurm.md#qos)에 설명
 
 ### `Invalid qos specification`, `Invalid account`
 
-쓸 수 없는 QoS나 계정을 지정했습니다. `qos`로 내가 쓸 수 있는 QoS를 확인하세요.
-우선순위가 높은 QoS는 **내 팀 것**(`<팀 QoS>`)만 쓸 수 있습니다.
+쓸 수 없는 QoS나 계정을 지정했습니다. QoS는 `low`와 `high` 중에서 고르고, 계정은 적지 않아도 내 팀으로 정해집니다.
+프로젝트 QoS는 그 프로젝트의 구성원만 쓸 수 있습니다.
 
 ### `Invalid generic resource (gres) specification`
 
@@ -127,7 +129,7 @@ GPU 타입 이름을 확인하세요. 쓸 수 있는 이름은 `sinfo -o "%G"`�
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요
 
-잡 기록에 REQUEUE가 남았다면 우선순위가 더 높은 잡에 **선점**됐습니다. 기본 QoS로 제출한 잡은 `<팀 QoS>` 잡에 밀릴 수 있습니다.
+잡 기록에 REQUEUE가 남았다면 우선순위가 더 높은 잡에 **선점**됐습니다. `low` 잡은 `high` 잡에 선점될 수 있습니다.
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,State,Reason,Elapsed   # PREEMPTED면 선점 (-D: 다시 큐에 들어가기 전 기록까지)
@@ -194,7 +196,7 @@ sreport cluster AccountUtilizationByUser start=<시작 날짜> -t hours   # 기�
 ### Jupyter, 인터랙티브 셸, 띄워 둔 추론 서버도 규정을 따르나요?
 
 네. GPU를 언제 쓸지 사용자가 직접 정한다면 모두 **GPU를 점유하는 세션**이고, 그 규칙을 따릅니다.
-`<팀 QoS>`로 제출하고, 다 쓰면 바로 종료하세요. -> [GPU를 점유하는 세션의 규칙](../policy/rules.md#디버깅)
+`high`로 제출하고, 다 쓰면 바로 종료하세요. -> [GPU를 점유하는 세션의 규칙](../policy/rules.md#디버깅)
 
 ### AI 에이전트로 잡 제출이나 SSH를 해도 되나요?
 

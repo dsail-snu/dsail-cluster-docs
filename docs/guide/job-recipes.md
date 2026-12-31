@@ -1,6 +1,6 @@
 # 잡 레시피
 
-복사해서 바로 쓰는 `sbatch`/`srun` 스크립트 모음입니다. `<GPU 타입>`, `<팀 QoS>` 같은
+복사해서 바로 쓰는 `sbatch`/`srun` 스크립트 모음입니다. `<GPU 타입>` 같은
 자리표시자만 내 값으로 바꾸세요.
 
 !!! warning "모든 잡에 공통"
@@ -12,7 +12,7 @@
 | 확인할 값 | 명령 |
 |---|---|
 | 쓸 수 있는 `<GPU 타입>` | `sq` 또는 `sinfo -o "%G"` |
-| 내가 쓸 수 있는 `<팀 QoS>`와 한도 | `qos` |
+| QoS별 한도와 팀 몫 | `qos` |
 
 목차는 [단일 GPU](#단일-gpu-배치), [단일 노드 멀티 GPU](#단일-노드-멀티-gpu-ddp),
 [CPU 전용](#cpu-전용-잡), [디버그 인터랙티브](#디버그-인터랙티브), [Jupyter](#원격-jupyter-노트북),
@@ -44,9 +44,8 @@ mkdir -p logs && sbatch train.sbatch
 ```
 
 !!! tip "`--time`은 적는 것이 좋습니다"
-    생략하면 실행 시간이 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->으로 정해지고, 적으면 최대
-    <!-- BEGIN GENERATED: slurm:max_time_seconds:span -->7일<!-- END GENERATED: slurm:max_time_seconds:span -->까지 됩니다. 필요한 만큼 적으면 backfill로 더 빨리 시작될 수 있습니다.
-    QoS마다 따로 정한 상한은 `qos`로 확인하세요.
+    생략하면 실행 시간이 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->으로 정해집니다. 필요한 만큼 적으면 backfill로 더 빨리 시작될 수 있습니다.
+    적을 수 있는 최대 시간은 QoS와 잡의 종류마다 다릅니다. `qos`로 확인하세요.
 
 ## 단일 노드 멀티 GPU { #단일-노드-멀티-gpu-ddp }
 
@@ -124,11 +123,11 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 
 ## 디버그 인터랙티브
 
-GPU를 점유하는 인터랙티브 셸은 `<팀 QoS>`로 실행하고, 다 쓰면 즉시 빠져나오세요.
+GPU를 점유하는 인터랙티브 셸은 `high`로 실행하고, 다 쓰면 즉시 빠져나오세요.
 ([GPU를 점유하는 세션의 규칙](../policy/rules.md#디버깅))
 
 ```bash
-srun --qos=<팀 QoS> --time=04:00:00 \
+srun --qos=high --time=04:00:00 \
      --gres=gpu:<GPU 타입>:1 --pty bash -i
 ```
 
@@ -142,11 +141,11 @@ exit          # 끝나면 반드시 빠져나와 GPU를 반납합니다
 
 ### 짧은 실행 반복
 
-짧게 여러 번 실행하려면 GPU를 **한 번만** 할당받고 그 안에서 반복하세요. 디버깅하며 짧은 잡을 `<팀 QoS>`로 계속 새로 내면
-낼 때마다 다른 사람의 기본 QoS 잡을 선점할 수 있습니다. 선점된 잡은 처음부터 다시 실행됩니다.
+짧게 여러 번 실행하려면 GPU를 **한 번만** 할당받고 그 안에서 반복하세요. 디버깅하며 짧은 잡을 `high`로 계속 새로 내면
+낼 때마다 다른 사람의 `low` 잡을 선점할 수 있습니다. 선점된 잡은 처음부터 다시 실행됩니다.
 
 ```bash
-salloc --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=02:00:00   # 이 터미널은 닫지 않음
+salloc --qos=high --gres=gpu:<GPU 타입>:1 --time=02:00:00   # 이 터미널은 닫지 않음
 # 다른 터미널(로그인 노드)에서 할당 안의 명령을 반복 실행
 srun --jobid=<JOBID> --overlap python train.py --epochs 1
 ```
@@ -168,13 +167,13 @@ htop; nvidia-smi; nvtop                         # 상태 확인
 
 ## 원격 Jupyter 노트북
 
-Jupyter도 **GPU를 점유하는 세션**입니다. `<팀 QoS>`로 실행하고, 다 쓰면
+Jupyter도 **GPU를 점유하는 세션**입니다. `high`로 실행하고, 다 쓰면
 바로 종료하세요. 컴퓨팅 노드에서 노트북을 띄우고 SSH 터널로 접속합니다.
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=jupyter
-#SBATCH --qos=<팀 QoS>              # 규정: 팀 QoS
+#SBATCH --qos=high                 # 규정: high
 #SBATCH --time=04:00:00             # 필요한 만큼만
 #SBATCH --gres=gpu:<GPU 타입>:1
 #SBATCH --output=logs/jupyter-%j.out
@@ -241,7 +240,7 @@ sbatch --dependency=afterok:$TRAIN eval.sbatch
 
 ## 체크포인트와 재시작
 
-기본 QoS 잡은 [선점](../reference/slurm.md#선점)될 수 있고, 긴 학습은 실행 시간 한도에
+`low` 잡은 [선점](../reference/slurm.md#선점)될 수 있고, 긴 학습은 실행 시간 한도에
 걸릴 수 있습니다. 두 경우에 잡이 받는 신호가 다릅니다.
 
 | 상황 | 받는 신호 | 다시 큐로 |
@@ -309,8 +308,8 @@ wait "$PID"
 Docker/NGC 이미지를 Slurm 잡에서 바로 실행합니다. 자세한 내용은 [컨테이너](containers.md)에 있습니다.
 
 ```bash
-# 인터랙티브 컨테이너 셸 (GPU를 점유하므로 팀 QoS로)
-srun --qos=<팀 QoS> --time=04:00:00 \
+# 인터랙티브 컨테이너 셸 (GPU를 점유하므로 high로)
+srun --qos=high --time=04:00:00 \
      --gres=gpu:<GPU 타입>:1 \
      --container-image=nvcr.io#nvidia/pytorch:<태그> \
      --container-mounts=$HOME:$HOME --container-workdir=$HOME \
@@ -336,7 +335,7 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
 잡 안에서 GPU가 보이는지 먼저 확인하세요.
 
 ```bash
-srun --qos=<팀 QoS> --gres=gpu:<GPU 타입>:1 --time=00:05:00 vulkaninfo --summary
+srun --qos=high --gres=gpu:<GPU 타입>:1 --time=00:05:00 vulkaninfo --summary
 ```
 
 - `deviceName`에 NVIDIA GPU 이름이 나오면 됩니다.
@@ -351,12 +350,12 @@ vLLM 같은 추론 서버를 잡으로 띄우는 방법입니다.
 
 !!! warning "요청을 기다리는 서버도 GPU를 점유하는 세션"
     대기 중인 vLLM 서버는 요청이 없어도 GPU를 점유하므로 규정의 **GPU를 점유하는 세션**입니다.
-    `<팀 QoS>`로 실행하고, 다 쓰면 바로 종료하세요.
+    `high`로 실행하고, 다 쓰면 바로 종료하세요.
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=vllm
-#SBATCH --qos=<팀 QoS>
+#SBATCH --qos=high
 #SBATCH --time=04:00:00             # 필요한 만큼만
 #SBATCH --gres=gpu:<GPU 타입>:1     # 큰 모델이면 VRAM이 큰 GPU 타입으로
 #SBATCH --output=logs/vllm-%j.out
@@ -454,7 +453,7 @@ python train.py
 |---|---|---|
 | `--gres=gpu:<GPU 타입>:N` | GPU 타입, 개수 | GPU 잡은 **항상 명시** |
 | `--job-name=` | 잡 이름 | 알아보기 쉬운 이름 |
-| `--qos=` | QoS | GPU를 점유하는 세션, 우선 실행이 필요할 때 `<팀 QoS>` |
+| `--qos=` | QoS | 생략하면 `low`. GPU를 점유하는 세션, 우선 실행이 필요할 때 `high` |
 | `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만. 상한은 `qos`로 확인 |
 | `--cpus-per-task=` | 태스크당 CPU | CPU 전용 잡만. GPU 잡은 **생략** |
 | `--nodes=1` | 노드 수 | 멀티 GPU는 단일 노드 권장 |

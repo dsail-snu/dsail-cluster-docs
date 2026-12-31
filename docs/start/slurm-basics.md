@@ -28,8 +28,8 @@ Slurm을 **한 번도 써 보지 않은 사람**을 위한 문서입니다. 개�
 | **잡** | 내가 제출하는 작업 하나. 잡마다 고유 번호(JOBID)가 붙습니다. |
 | **파티션** | 노드의 묶음(큐). 이 클러스터에서는 Slurm이 GPU 타입을 보고 알맞은 파티션을 골라 주므로 **사용자가 직접 적지 않습니다.** |
 | **GRES** | "Generic RESource". GPU 같은 특수 자원. `--gres=gpu:<GPU 타입>:2` = "그 타입 GPU 2장". |
-| **QoS** | "Quality of Service". 잡의 우선순위, 한도, 선점 권한을 정하는 등급. 기본 QoS는 선점될 수 있고, 팀마다 팀 QoS가 있습니다. 내 것은 **`qos`**로 확인합니다. -> [QoS](../reference/slurm.md#qos) |
-| **선점** | 팀 QoS 잡이 기본 QoS 잡의 자원을 가져가는 것. 선점된 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#선점) |
+| **QoS** | "Quality of Service". 잡의 우선순위, 한도, 선점 권한을 정하는 등급. `low`(기본)와 `high`가 있고, `high`로 쓰는 GPU에는 팀마다 몫이 있습니다. **`qos`**로 확인합니다. -> [QoS](../reference/slurm.md#qos) |
+| **선점** | `high` 잡이 `low` 잡의 자원을 가져가는 것. 선점된 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#선점) |
 | **할당** | Slurm이 나에게 할당한 자원 한 묶음. 그 안에서 여러 명령(step)을 실행할 수 있습니다. |
 
 ## 가장 많이 쓰는 명령
@@ -73,12 +73,12 @@ squeue --me       # 내 잡만
 
 ```bash
 # GPU 1장으로 대화형 셸. GPU 타입은 반드시 명시하고,
-# GPU를 점유하는 세션이므로 팀 QoS로 실행합니다.
-srun --qos=<팀 QoS> --time=01:00:00 \
+# GPU를 점유하는 세션이므로 high로 실행합니다.
+srun --qos=high --time=01:00:00 \
      --gres=gpu:<GPU 타입>:1 --pty bash -i
 ```
 
-`<팀 QoS>`는 `qos`로, `<GPU 타입>`은 `sq` 또는 `sinfo -o "%G"`로 확인합니다.
+`<GPU 타입>`은 `sq` 또는 `sinfo -o "%G"`로 확인합니다.
 
 셸이 뜨면 할당된 GPU가 보입니다.
 
@@ -94,7 +94,7 @@ exit                           # 끝나면 반드시 나가서 자원 반납
 
 !!! warning "인터랙티브 셸은 GPU를 계속 점유합니다"
     빠져나오기 전까지 GPU를 점유하므로 규정의 **GPU를 점유하는 세션**입니다.
-    **팀 QoS**로 실행하고, 다 쓰면 즉시 빠져나오세요. -> [규정: 디버깅](../policy/rules.md#디버깅)
+    **`high` QoS**로 실행하고, 다 쓰면 즉시 빠져나오세요. -> [규정: 디버깅](../policy/rules.md#디버깅)
 
 ## 실습 3: 배치 잡 제출
 
@@ -135,7 +135,7 @@ tail -f logs/resnet-<JOBID>.out  # 로그 실시간 보기
 | `--gres=gpu:<GPU 타입>:N` | GPU 타입과 개수. **항상 명시** |
 | `--output=` / `--error=` | 로그 파일. `%x`=잡 이름, `%j`=JOBID, `%N`=노드 이름 |
 | `--time=D-HH:MM:SS` | 최대 실행 시간. 필요한 만큼만 (짧을수록 빨리 시작). 안 적으면 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->, 상한은 `qos`로 확인 |
-| `--qos=NAME` | QoS. 생략하면 기본 QoS(선점될 수 있음). 내 것은 `qos`로 확인 |
+| `--qos=NAME` | QoS. 생략하면 `low`(선점될 수 있음). 한도는 `qos`로 확인 |
 | `--array=0-9` | 배열 잡(같은 스크립트를 여러 번). -> [잡 레시피](../guide/job-recipes.md) |
 
 바로 복사해 쓰는 템플릿은 [잡 레시피](../guide/job-recipes.md)에 있습니다.
@@ -175,7 +175,7 @@ sacct --starttime=today      # 오늘 내 잡들
 2. **GPU 잡은 파티션, CPU, 메모리를 설정하지 마세요.** Slurm은 **GPU 타입만 보고** 그 타입의 노드가 있는 파티션으로 잡을 자동으로 보냅니다.
    CPU와 메모리도 GPU 수에 맞춰 충분히 자동 할당됩니다. CPU나 메모리를 더 잡으면 그 노드에 남은 GPU를 다른 사람이 쓰지 못합니다. -> [자동 할당과 라우팅](../reference/slurm.md#자동-할당과-라우팅)
 3. **CPU 전용 잡**은 `--cpus-per-task`를 필요한 만큼 지정하면 됩니다. 파티션은 적지 마세요.
-4. **GPU를 점유하는 세션**(인터랙티브 셸, 노트북, 대기 중인 추론 서버 등)은 팀 QoS로 실행하고, 다 쓰면 즉시 반납하세요. -> [규정: 디버깅](../policy/rules.md#디버깅)
+4. **GPU를 점유하는 세션**(인터랙티브 셸, 노트북, 대기 중인 추론 서버 등)은 `high` QoS로 실행하고, 다 쓰면 즉시 반납하세요. -> [규정: 디버깅](../policy/rules.md#디버깅)
 5. **로그인 노드에서 무거운 연산은 금지입니다.** 항상 Slurm으로 제출하세요.
 
 ## 다음 단계
