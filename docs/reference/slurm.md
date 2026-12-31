@@ -136,7 +136,7 @@
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
 | `--top` `N` | rows per table of folders and scratch files (default 10) |
-| `--json` | one object, schema 1 (below): space, folders, sizes, scans, scratch |
+| `--json` | one object, schema 1 (below): space, folders, sizes, scans, shared, scratch |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
 | `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |

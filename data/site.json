@@ -598,7 +598,7 @@
               "flags": [
                 "--json"
               ],
-              "help": "one object, schema 1 (below): space, folders, sizes, scans, scratch",
+              "help": "one object, schema 1 (below): space, folders, sizes, scans, shared, scratch",
               "metavar": ""
             },
             {
@@ -944,11 +944,6 @@
       "summary_ko": "모든 규칙과 한도별 내 현황",
       "usage": "usage [gpu|storage|io|submit|login-node|actions] [OPTIONS]"
     }
-  },
-  "commands_retired": {
-    "disk-usage": "usage storage",
-    "gpu-usage": "usage gpu",
-    "scratch-space": "usage storage"
   },
   "dates": {
     "limits_from": "2026-12-09",
