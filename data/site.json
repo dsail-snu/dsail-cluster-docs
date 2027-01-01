@@ -1169,7 +1169,6 @@
       "title_en": "Shared storage I/O",
       "values": {
         "io_cancel_spared_share": 0.06,
-        "io_logins_ended": true,
         "io_mounts": [
           "/home"
         ],
